@@ -1,0 +1,22 @@
+{
+  "site": {
+    "title": "Vikas Gaur's Corner",
+    "author": "Vikas Gaur",
+    "bio": "A quiet corner of the internet for my thoughts, reading notes, half-formed ideas, and interesting things I don't want to lose."
+  },
+  "posts": [
+    {
+      "id": "welcome-1",
+      "title": "Welcome to Vikas Gaur's Corner",
+      "category": "thought",
+      "body": "A quiet place on the internet to keep my thoughts, reading notes, ideas, and interesting finds in one place I own.",
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "tags": ["welcome"],
+      "pinned": true,
+      "isExample": false,
+      "createdAt": "2026-11-29T15:00:00.000Z"
+    }
+  ],
+  "updatedAt": "2026-11-29T15:00:00.000Z"
+}
