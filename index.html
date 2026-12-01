@@ -136,6 +136,10 @@
     <section id="quickCaptureSection" class="mb-8">
       <div class="rounded-2xl bg-white dark:bg-darkcard border border-stone-200/90 dark:border-stone-800 p-3.5 sm:p-4 shadow-sm focus-within:border-accent/60 transition-colors">
         <textarea id="quickNoteInput" rows="2" placeholder="Jot down a quick thought, a quote from what you're reading, or an idea..." class="w-full bg-transparent text-sm sm:text-base text-ink dark:text-darkink placeholder:text-stone-400 dark:placeholder:text-stone-500 resize-none focus:outline-none leading-relaxed"></textarea>
+        <div id="quickImagePreviewWrap" class="hidden mt-2.5 relative inline-block">
+          <img id="quickImagePreview" src="" alt="Attached photo preview" class="max-h-40 max-w-full h-auto rounded-xl border border-stone-200 dark:border-stone-700 object-cover" />
+          <button id="removeQuickImageBtn" type="button" title="Remove photo" aria-label="Remove photo" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-ink text-paper dark:bg-darkink dark:text-darkbg flex items-center justify-center shadow text-xs hover:opacity-90">&times;</button>
+        </div>
         <div class="mt-2.5 pt-2.5 border-t border-stone-100 dark:border-stone-800/80 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
             <select id="quickCategorySelect" aria-label="Entry category" class="text-xs font-medium bg-stone-100 dark:bg-stone-800/90 text-ink dark:text-darkink rounded-lg px-2.5 py-1.5 border-none focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer">
@@ -144,6 +148,11 @@
               <option value="idea">Idea</option>
               <option value="find">Interesting Find</option>
             </select>
+            <label class="inline-flex items-center gap-1 text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>Photo</span>
+              <input id="quickImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
             <button id="expandComposerBtn" type="button" class="text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
               + Title, link &amp; tags
             </button>
@@ -265,6 +274,22 @@
 
         <!-- Preview Pane -->
         <div id="postPreview" class="hidden min-h-[160px] p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 prose-body font-serif text-base"></div>
+
+        <!-- Optional Photo Attachment -->
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-darkbg text-xs font-medium text-ink dark:text-darkink hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-accent"></i>
+              <span id="postImageBtnLabel">Add a photo</span>
+              <input id="postImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="removePostImageBtn" type="button" class="hidden text-xs text-red-600 hover:underline">Remove photo</button>
+          </div>
+          <div id="postImagePreviewWrap" class="hidden space-y-2">
+            <img id="postImagePreview" src="" alt="Photo preview" class="max-h-64 max-w-full h-auto rounded-xl border border-stone-200 dark:border-stone-800 object-contain" />
+            <input id="postImageCaption" type="text" placeholder="Photo caption (optional — e.g. Evening walk, Nov 2026)" class="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          </div>
+        </div>
 
         <!-- Optional Source & Tags -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -428,6 +453,17 @@
     </div>
   </div>
 
+  <!-- Photo Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
+    <button id="closeLightboxBtn" type="button" aria-label="Close photo" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <figure class="max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="" class="max-h-[80vh] max-w-full h-auto rounded-xl shadow-2xl object-contain" />
+      <figcaption id="lightboxCaption" class="mt-3 text-xs sm:text-sm text-stone-200 text-center max-w-xl"></figcaption>
+    </figure>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
     <div id="toastInner" class="px-4 py-2 rounded-full bg-ink text-paper dark:bg-darkink dark:text-darkbg text-xs font-medium shadow-lg"></div>
@@ -535,6 +571,10 @@
         pendingConfirmAction: null,
         gh: loadStorage(STORAGE_KEY_GH, { repo: '', token: '' }),
         localPreviewEditor: false,
+        quickImageDataUrl: '',
+        composerImageSrc: '',
+        composerImageIsNew: false,
+        localImageCache: {},
       };
 
       /* DOM references */
@@ -596,6 +636,19 @@
         footerExportBtn: document.getElementById('footerExportBtn'),
         ownerUnlockBtn: document.getElementById('ownerUnlockBtn'),
         ownerUnlockLabel: document.getElementById('ownerUnlockLabel'),
+        quickImageInput: document.getElementById('quickImageInput'),
+        quickImagePreviewWrap: document.getElementById('quickImagePreviewWrap'),
+        quickImagePreview: document.getElementById('quickImagePreview'),
+        removeQuickImageBtn: document.getElementById('removeQuickImageBtn'),
+        postImageInput: document.getElementById('postImageInput'),
+        postImageBtnLabel: document.getElementById('postImageBtnLabel'),
+        postImagePreviewWrap: document.getElementById('postImagePreviewWrap'),
+        postImagePreview: document.getElementById('postImagePreview'),
+        postImageCaption: document.getElementById('postImageCaption'),
+        removePostImageBtn: document.getElementById('removePostImageBtn'),
+        lightboxModal: document.getElementById('lightboxModal'),
+        lightboxImg: document.getElementById('lightboxImg'),
+        lightboxCaption: document.getElementById('lightboxCaption'),
       };
 
       /* Utilities */
@@ -625,6 +678,84 @@
         const trimmed = url.trim();
         if (/^https?:\/\//i.test(trimmed)) return trimmed;
         return 'https://' + trimmed;
+      }
+
+      function resolveImageSrc(imgPath) {
+        if (!imgPath) return '';
+        if (state.localImageCache[imgPath]) return state.localImageCache[imgPath];
+        return imgPath;
+      }
+
+      function compressImageFile(file, maxDim = 1400, quality = 0.84) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.onload = () => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round(h * (maxDim / w));
+                  w = maxDim;
+                } else {
+                  w = Math.round(w * (maxDim / h));
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              resolve(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadImageToGitHub(dataUrl) {
+        if (!state.gh || !state.gh.repo || !state.gh.token) {
+          return dataUrl;
+        }
+        const repo = state.gh.repo.trim();
+        const token = state.gh.token.trim();
+        if (!repo.includes('/')) return dataUrl;
+
+        const base64 = dataUrl.split(',')[1];
+        if (!base64) return dataUrl;
+
+        const filename = 'images/photo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+        const apiUrl = 'https://api.github.com/repos/' + repo + '/contents/' + filename;
+        try {
+          showToast('Uploading photo to GitHub...');
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'Add photo ' + filename,
+              content: base64
+            })
+          });
+          if (putRes.ok) {
+            state.localImageCache[filename] = dataUrl;
+            return filename;
+          }
+          showToast('Photo upload failed — saved locally');
+          return dataUrl;
+        } catch (err) {
+          showToast('Could not upload photo right now');
+          return dataUrl;
+        }
       }
 
       /* Lightweight Markdown renderer */
@@ -877,9 +1008,17 @@
                 </h2>`
               : ''}
 
-            <div class="prose-body font-serif text-[15.5px] sm:text-base text-ink/90 dark:text-darkink/90">
+            ${post.image ? `
+              <figure class="mb-3.5">
+                <button type="button" data-action="zoom" data-id="${escapeHtml(post.id)}" class="block w-full text-left group/img focus:outline-none">
+                  <img src="${escapeHtml(resolveImageSrc(post.image))}" alt="${escapeHtml(post.imageCaption || post.title || 'Photo')}" loading="lazy" class="w-full max-h-[420px] object-cover rounded-xl border border-stone-200/80 dark:border-stone-800 group-hover/img:opacity-95 transition-opacity" />
+                </button>
+                ${post.imageCaption ? `<figcaption class="mt-1.5 text-xs italic text-muted dark:text-darkmuted">${escapeHtml(post.imageCaption)}</figcaption>` : ''}
+              </figure>` : ''}
+
+            ${previewBody ? `<div class="prose-body font-serif text-[15.5px] sm:text-base text-ink/90 dark:text-darkink/90">
               ${renderMarkdown(previewBody)}
-            </div>
+            </div>` : ''}
 
             ${isLong
               ? `<button type="button" data-action="read" data-id="${escapeHtml(post.id)}" class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">Continue reading <i data-lucide="arrow-right" class="w-3 h-3"></i></button>`
@@ -937,9 +1076,17 @@
 
           ${post.title ? `<h1 class="font-serif text-2xl sm:text-3xl leading-snug text-ink dark:text-darkink mb-5">${escapeHtml(post.title)}</h1>` : ''}
 
-          <div class="prose-body font-serif text-base sm:text-[17px] text-ink/95 dark:text-darkink/95">
+          ${post.image ? `
+            <figure class="mb-6">
+              <button type="button" data-reader-action="zoom" data-id="${escapeHtml(post.id)}" class="block w-full text-left focus:outline-none">
+                <img src="${escapeHtml(resolveImageSrc(post.image))}" alt="${escapeHtml(post.imageCaption || post.title || 'Photo')}" class="max-w-full h-auto max-h-[540px] mx-auto rounded-xl border border-stone-200/80 dark:border-stone-800 object-contain" />
+              </button>
+              ${post.imageCaption ? `<figcaption class="mt-2 text-xs italic text-center text-muted dark:text-darkmuted">${escapeHtml(post.imageCaption)}</figcaption>` : ''}
+            </figure>` : ''}
+
+          ${post.body ? `<div class="prose-body font-serif text-base sm:text-[17px] text-ink/95 dark:text-darkink/95">
             ${renderMarkdown(post.body)}
-          </div>
+          </div>` : ''}
 
           ${sourceHtml}
 
@@ -948,7 +1095,39 @@
       }
 
       /* Composer Modal Controls */
-      function openComposer(post = null, prefillBody = '', prefillCat = 'thought') {
+      function setComposerImageUI(src, caption = '', isNew = false) {
+        state.composerImageSrc = src || '';
+        state.composerImageIsNew = Boolean(src && isNew);
+        el.postImageCaption.value = caption || '';
+        if (src) {
+          el.postImagePreview.src = resolveImageSrc(src);
+          el.postImagePreviewWrap.classList.remove('hidden');
+          el.removePostImageBtn.classList.remove('hidden');
+          el.postImageBtnLabel.textContent = 'Change photo';
+        } else {
+          el.postImagePreview.src = '';
+          el.postImagePreviewWrap.classList.add('hidden');
+          el.removePostImageBtn.classList.add('hidden');
+          el.postImageBtnLabel.textContent = 'Add a photo';
+        }
+      }
+
+      function openLightbox(post) {
+        if (!post || !post.image) return;
+        el.lightboxImg.src = resolveImageSrc(post.image);
+        el.lightboxImg.alt = post.imageCaption || post.title || 'Photo';
+        el.lightboxCaption.textContent = post.imageCaption || post.title || '';
+        el.lightboxModal.classList.remove('hidden');
+        el.lightboxModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeLightbox() {
+        el.lightboxModal.classList.add('hidden');
+        el.lightboxModal.classList.remove('flex');
+      }
+
+      function openComposer(post = null, prefillBody = '', prefillCat = 'thought', prefillImage = '') {
         state.previewMode = false;
         el.postPreview.classList.add('hidden');
         el.postBody.classList.remove('hidden');
@@ -966,6 +1145,7 @@
           el.postSourceTitle.value = post.sourceTitle || '';
           el.postSourceUrl.value = post.sourceUrl || '';
           el.postTags.value = (post.tags || []).join(', ');
+          setComposerImageUI(post.image || '', post.imageCaption || '', false);
         } else {
           el.composerHeading.textContent = 'New entry';
           el.savePostBtn.textContent = 'Publish entry';
@@ -977,6 +1157,7 @@
           el.postSourceTitle.value = '';
           el.postSourceUrl.value = '';
           el.postTags.value = '';
+          setComposerImageUI(prefillImage || '', '', Boolean(prefillImage));
         }
 
         updateWordCount();
@@ -998,12 +1179,22 @@
         el.wordCountIndicator.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
       }
 
-      function savePostFromComposer() {
+      async function savePostFromComposer() {
         const body = el.postBody.value.trim();
         const title = el.postTitle.value.trim();
-        if (!body && !title) {
-          showToast('Write a thought or title first');
+        if (!body && !title && !state.composerImageSrc) {
+          showToast('Write a thought, add a title, or attach a photo');
           return;
+        }
+
+        let finalImage = state.composerImageSrc || '';
+        const imageCaption = el.postImageCaption.value.trim();
+        if (finalImage && state.composerImageIsNew && finalImage.startsWith('data:image/')) {
+          el.savePostBtn.disabled = true;
+          el.savePostBtn.textContent = 'Uploading...';
+          finalImage = await uploadImageToGitHub(finalImage);
+          el.savePostBtn.disabled = false;
+          el.savePostBtn.textContent = el.editPostId.value ? 'Save changes' : 'Publish entry';
         }
 
         const tags = el.postTags.value
@@ -1024,6 +1215,8 @@
               sourceUrl: el.postSourceUrl.value.trim(),
               tags: uniqueTags,
               pinned: el.postPinned.checked,
+              image: finalImage,
+              imageCaption: finalImage ? imageCaption : '',
               isExample: false,
             });
           }
@@ -1038,6 +1231,8 @@
             sourceUrl: el.postSourceUrl.value.trim(),
             tags: uniqueTags,
             pinned: el.postPinned.checked,
+            image: finalImage,
+            imageCaption: finalImage ? imageCaption : '',
             isExample: false,
             createdAt: new Date().toISOString(),
           };
@@ -1127,6 +1322,10 @@
           lines.push(`## ${p.title || formatDate(p.createdAt)}`);
           lines.push(`_${(CATEGORY_META[p.category] || CATEGORY_META.thought).label} · ${formatDate(p.createdAt)}${(p.tags && p.tags.length) ? ' · ' + p.tags.map(t => '#' + t).join(' ') : ''}_`);
           lines.push('');
+          if (p.image) {
+            lines.push(`![${p.imageCaption || p.title || 'Photo'}](${p.image})`);
+            lines.push('');
+          }
           lines.push(p.body);
           if (p.sourceTitle || p.sourceUrl) {
             lines.push('');
@@ -1165,6 +1364,7 @@
             <article class="entry">
               <div class="meta"><span>${meta.label}</span> &middot; <time>${formatDate(p.createdAt)}</time></div>
               ${p.title ? `<h2>${escapeHtml(p.title)}</h2>` : ''}
+              ${p.image ? `<figure style="margin: 14px 0;"><img src="${escapeHtml(resolveImageSrc(p.image))}" alt="${escapeHtml(p.imageCaption || p.title || 'Photo')}" style="max-width:100%;height:auto;border-radius:10px;" />${p.imageCaption ? `<figcaption style="font-size:0.82rem;color:#6B665E;font-style:italic;margin-top:6px;">${escapeHtml(p.imageCaption)}</figcaption>` : ''}</figure>` : ''}
               <div class="body">${renderMarkdown(p.body)}</div>
               ${source}
               ${tags ? `<div class="tags">${tags}</div>` : ''}
@@ -1229,19 +1429,66 @@
 
       document.getElementById('newPostBtn').addEventListener('click', () => openComposer());
 
+      function clearQuickImage() {
+        state.quickImageDataUrl = '';
+        el.quickImagePreview.src = '';
+        el.quickImagePreviewWrap.classList.add('hidden');
+        el.quickImageInput.value = '';
+      }
+
+      el.quickImageInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          state.quickImageDataUrl = dataUrl;
+          el.quickImagePreview.src = dataUrl;
+          el.quickImagePreviewWrap.classList.remove('hidden');
+        } catch (err) {
+          showToast('Could not load that image');
+        }
+      });
+
+      el.removeQuickImageBtn.addEventListener('click', clearQuickImage);
+
+      el.postImageInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          setComposerImageUI(dataUrl, el.postImageCaption.value, true);
+        } catch (err) {
+          showToast('Could not load that image');
+        }
+        e.target.value = '';
+      });
+
+      el.removePostImageBtn.addEventListener('click', () => setComposerImageUI('', '', false));
+
       document.getElementById('expandComposerBtn').addEventListener('click', () => {
         const draft = el.quickNoteInput.value;
         const cat = el.quickCategorySelect.value;
+        const img = state.quickImageDataUrl;
         el.quickNoteInput.value = '';
-        openComposer(null, draft, cat);
+        clearQuickImage();
+        openComposer(null, draft, cat, img);
       });
 
-      document.getElementById('quickPostBtn').addEventListener('click', () => {
+      document.getElementById('quickPostBtn').addEventListener('click', async () => {
         const body = el.quickNoteInput.value.trim();
-        if (!body) {
-          showToast('Type a quick note first');
+        if (!body && !state.quickImageDataUrl) {
+          showToast('Type a quick note or attach a photo first');
           el.quickNoteInput.focus();
           return;
+        }
+        const btn = document.getElementById('quickPostBtn');
+        let finalImage = '';
+        if (state.quickImageDataUrl) {
+          btn.disabled = true;
+          btn.textContent = 'Uploading...';
+          finalImage = await uploadImageToGitHub(state.quickImageDataUrl);
+          btn.disabled = false;
+          btn.textContent = 'Post note';
         }
         const newPost = {
           id: 'post-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -1252,6 +1499,8 @@
           sourceUrl: '',
           tags: [],
           pinned: false,
+          image: finalImage,
+          imageCaption: '',
           isExample: false,
           createdAt: new Date().toISOString(),
         };
@@ -1259,6 +1508,7 @@
         saveStorage(STORAGE_KEY_POSTS, state.posts);
         syncToGitHub('Add quick note');
         el.quickNoteInput.value = '';
+        clearQuickImage();
         state.activeCategory = 'all';
         state.activeTag = null;
         render();
@@ -1327,6 +1577,8 @@
           openComposer(post);
         } else if (action === 'delete') {
           requestDeletePost(id);
+        } else if (action === 'zoom') {
+          openLightbox(post);
         }
       });
 
@@ -1344,7 +1596,9 @@
         const act = btn.dataset.readerAction;
         if (act === 'edit') openComposer(post);
         else if (act === 'delete') requestDeletePost(post.id);
-        else if (act === 'copy') {
+        else if (act === 'zoom') {
+          openLightbox(post);
+        } else if (act === 'copy') {
           const md = (post.title ? `# ${post.title}\n\n` : '') + post.body;
           copyText(md);
         }
@@ -1594,7 +1848,9 @@
       });
 
       /* Close modals on backdrop click or Escape */
-      [el.composerModal, el.settingsModal, el.publishModal, el.confirmModal].forEach(modal => {
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+
+      [el.composerModal, el.settingsModal, el.publishModal, el.confirmModal, el.lightboxModal].forEach(modal => {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) {
             modal.classList.add('hidden');
@@ -1609,6 +1865,7 @@
           closeSettings();
           closePublish();
           closeConfirm();
+          closeLightbox();
         }
       });
 
