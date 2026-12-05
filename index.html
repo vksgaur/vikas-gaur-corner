@@ -1937,7 +1937,7 @@
 
         let finalImage = state.composerImageSrc || '';
         const imageCaption = el.edImageCaption.value.trim();
-        const dataPrefix = '[invalid URL]' + 'image/';
+        const dataPrefix = 'data:image/';
         if (finalImage && state.composerImageIsNew && finalImage.startsWith(dataPrefix)) {
           el.savePostBtn.disabled = true;
           el.savePostBtn.textContent = 'Uploading...';
