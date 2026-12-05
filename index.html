@@ -259,4 +259,2398 @@
       <div id="readerContent" class="rounded-2xl bg-white dark:bg-darkcard border border-stone-200/80 dark:border-stone-800 p-6 sm:p-8 shadow-sm"></div>
 
       <section id="connectionsPanel" class="rounded-2xl bg-stone-50/90 dark:bg-darkcard/70 border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 space-y-5"></section>
-    
+    </article>
+
+    <section id="feedSection" aria-live="polite" class="space-y-4"></section>
+
+    <section id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-stone-300 dark:border-stone-800">
+      <p class="font-serif text-lg text-ink dark:text-darkink mb-1">Nothing matches this view yet.</p>
+      <p class="text-xs sm:text-sm text-muted dark:text-darkmuted mb-4">Try clearing your filter or write a new note.</p>
+      <button id="resetFiltersBtn" type="button" class="px-3.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+        Show all notes
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-200/70 dark:border-stone-800/70 py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted dark:text-darkmuted">
+      <span id="footerAuthor">Written by Vikas Gaur</span>
+      <div class="flex items-center gap-4">
+        <button id="footerExportBtn" type="button" class="hover:text-ink dark:hover:text-darkink transition-colors hidden">Export site</button>
+        <button id="footerClearExamplesBtn" type="button" class="hover:text-ink dark:hover:text-darkink transition-colors hidden">Clear starter notes</button>
+        <button id="ownerUnlockBtn" type="button" title="Owner sign in" class="inline-flex items-center gap-1 hover:text-ink dark:hover:text-darkink transition-colors">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          <span id="ownerUnlockLabel">Owner</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="composerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-xs">
+    <div class="bg-paper dark:bg-darkcard w-full max-w-2xl max-h-[92vh] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
+        <h2 id="composerHeading" class="text-sm font-semibold">New note</h2>
+        <div class="flex items-center gap-2">
+          <button id="togglePreviewBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium text-muted dark:text-darkmuted hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors">
+            Preview
+          </button>
+          <button id="closeComposerBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors" aria-label="Close editor">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <form id="composerForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="editPostId" value="" />
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="postCategory" class="text-xs font-medium bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-accent">
+            <option value="thought">Thought</option>
+            <option value="reading">Reading</option>
+            <option value="idea">Idea</option>
+            <option value="find">Interesting Find</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 text-xs text-muted dark:text-darkmuted cursor-pointer select-none ml-auto">
+            <input id="postPinned" type="checkbox" class="rounded accent-accent" />
+            <span>Pin to top</span>
+          </label>
+        </div>
+
+        <input id="postTitle" type="text" placeholder="Note title (makes linking with [[Title]] effortless)" class="w-full bg-transparent font-serif text-xl sm:text-2xl text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none" />
+
+        <div id="formatToolbar" class="flex items-center gap-1 py-1 border-y border-stone-200/70 dark:border-stone-800 flex-wrap">
+          <button type="button" data-fmt="bold" title="Bold" class="fmt-btn px-2 py-1 rounded text-xs font-bold text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">B</button>
+          <button type="button" data-fmt="italic" title="Italic" class="fmt-btn px-2 py-1 rounded text-xs italic font-serif text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">I</button>
+          <button type="button" data-fmt="quote" title="Quote" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&ldquo;Quote&rdquo;</button>
+          <button type="button" data-fmt="list" title="Bullet list" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&bull; List</button>
+          <button type="button" data-fmt="link" title="External web link" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">Web Link</button>
+          <button type="button" id="composerInsertWikiBtn" title="Link another note with [[" class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
+            <i data-lucide="link-2" class="w-3 h-3"></i>
+            <span>[[ Link note</span>
+          </button>
+          <span class="ml-auto text-[11px] text-stone-400 hidden sm:inline">Type [[ to link</span>
+        </div>
+
+        <div class="relative">
+          <textarea id="postBody" rows="8" placeholder="Write what you're thinking or feeling... Type [[ anytime to connect to an older note." class="w-full bg-transparent text-sm sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none resize-y min-h-[160px]"></textarea>
+          <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden max-h-52 overflow-y-auto z-30"></div>
+        </div>
+
+        <div id="postPreview" class="hidden min-h-[160px] p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 prose-body font-serif text-base"></div>
+
+        <div id="composerRelatedBox" class="hidden p-3.5 rounded-xl bg-white/80 dark:bg-darkbg/80 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted dark:text-darkmuted mb-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-accent"></i>
+            <span>Connected thoughts you've already written — click to insert [[link]]:</span>
+          </div>
+          <div id="composerRelatedList" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-darkbg text-xs font-medium text-ink dark:text-darkink hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-accent"></i>
+              <span id="postImageBtnLabel">Add a photo</span>
+              <input id="postImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="removePostImageBtn" type="button" class="hidden text-xs text-red-600 hover:underline">Remove photo</button>
+          </div>
+          <div id="postImagePreviewWrap" class="hidden space-y-2">
+            <img id="postImagePreview" src="" alt="Photo preview" class="max-h-64 max-w-full h-auto rounded-xl border border-stone-200 dark:border-stone-800 object-contain" />
+            <input id="postImageCaption" type="text" placeholder="Photo caption (optional — e.g. Evening walk, Dec 2026)" class="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="postSourceTitle" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Book / Article / Source (optional)</label>
+            <input id="postSourceTitle" type="text" placeholder="e.g. Meditations — Marcus Aurelius" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label for="postSourceUrl" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Source URL (optional)</label>
+            <input id="postSourceUrl" type="url" placeholder="https://..." class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          </div>
+        </div>
+
+        <div>
+          <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated)</label>
+          <input id="postTags" type="text" placeholder="books, philosophy, reflection, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+        </div>
+      </form>
+
+      <div class="px-5 py-3.5 border-t border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-3 bg-stone-50/70 dark:bg-stone-900/40">
+        <span id="wordCountIndicator" class="text-xs text-muted dark:text-darkmuted">0 words</span>
+        <div class="flex items-center gap-2">
+          <button id="cancelComposerBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted dark:text-darkmuted hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors">
+            Cancel
+          </button>
+          <button id="savePostBtn" type="button" class="px-4 py-1.5 rounded-lg bg-accent text-white text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity">
+            Publish note
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="bg-paper dark:bg-darkcard w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold">Site details</h2>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink" aria-label="Close settings">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="settingTitle" class="block text-xs font-medium text-muted dark:text-darkmuted mb-1">Garden / Blog Name</label>
+          <input id="settingTitle" type="text" class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label for="settingAuthor" class="block text-xs font-medium text-muted dark:text-darkmuted mb-1">Your Name (optional)</label>
+          <input id="settingAuthor" type="text" class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label for="settingBio" class="block text-xs font-medium text-muted dark:text-darkmuted mb-1">Short intro line</label>
+          <textarea id="settingBio" rows="3" class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent resize-none"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-stone-200/80 dark:border-stone-800 flex justify-end gap-2 bg-stone-50/70 dark:bg-stone-900/40">
+        <button id="cancelSettingsBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:bg-stone-200/60 dark:hover:bg-stone-800">Cancel</button>
+        <button id="saveSettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-ink text-paper dark:bg-darkink dark:text-darkbg text-xs font-medium hover:opacity-90">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="bg-paper dark:bg-darkcard w-full max-w-lg rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold">Owner Sync &amp; Backup</h2>
+        <button id="closePublishBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink" aria-label="Close publish modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">Direct GitHub Publishing</h3>
+              <span id="ghBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-muted dark:text-darkmuted">Not connected</span>
+            </div>
+            <p class="text-xs text-muted dark:text-darkmuted mt-0.5 leading-relaxed">
+              Connect your GitHub repo once so every new note, link, or photo saves straight to <code class="text-[11px]">posts.json</code> in your own repository.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="ghRepoInput" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Repository (owner/repo)</label>
+              <input id="ghRepoInput" type="text" placeholder="vksgaur/vikas-gaur-corner" class="w-full px-3 py-1.5 text-xs rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label for="ghTokenInput" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Personal Access Token (saved only in browser)</label>
+              <input id="ghTokenInput" type="password" placeholder="Paste your token" class="w-full px-3 py-1.5 text-xs rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="saveGhSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ink text-paper dark:bg-darkink dark:text-darkbg text-xs font-medium hover:opacity-90 transition-opacity">
+              <span>Save &amp; Sync Now</span>
+            </button>
+            <button id="disconnectGhBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+              Lock / Disconnect
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 flex flex-col justify-between gap-2.5">
+            <div>
+              <h3 class="text-xs font-semibold">Export Obsidian Markdown</h3>
+              <p class="text-[11px] text-muted dark:text-darkmuted mt-0.5">Preserves all your <code>[[links]]</code> and tags in plain text.</p>
+            </div>
+            <button id="exportMarkdownBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Download Markdown</span>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 flex flex-col justify-between gap-2.5">
+            <div>
+              <h3 class="text-xs font-semibold">JSON Backup / Restore</h3>
+              <p class="text-[11px] text-muted dark:text-darkmuted mt-0.5">Full archive of your garden to move or restore anytime.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="exportJsonBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                <span>Export</span>
+              </button>
+              <label class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+                <span>Import</span>
+                <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="bg-paper dark:bg-darkcard w-full max-w-sm rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl p-5">
+      <h3 id="confirmTitle" class="text-sm font-semibold mb-1.5">Delete this note?</h3>
+      <p id="confirmMessage" class="text-xs text-muted dark:text-darkmuted leading-relaxed mb-5">This removes the note from your digital garden. You cannot undo this action.</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:bg-stone-200/60 dark:hover:bg-stone-800">Cancel</button>
+        <button id="confirmActionBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
+    <button id="closeLightboxBtn" type="button" aria-label="Close photo" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <figure class="max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="" class="max-h-[80vh] max-w-full h-auto rounded-xl shadow-2xl object-contain" />
+      <figcaption id="lightboxCaption" class="mt-3 text-xs sm:text-sm text-stone-200 text-center max-w-xl"></figcaption>
+    </figure>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2 rounded-full bg-ink text-paper dark:bg-darkink dark:text-darkbg text-xs font-medium shadow-lg"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_POSTS = 'commonplace_posts_v1';
+      const STORAGE_KEY_SITE = 'commonplace_site_v1';
+      const STORAGE_KEY_THEME = 'commonplace_theme_v1';
+      const STORAGE_KEY_GH = 'commonplace_gh_v1';
+
+      const CATEGORY_META = {
+        thought: { label: 'Thought', color: '#D97706', badge: 'bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300' },
+        reading: { label: 'Reading', color: '#059669', badge: 'bg-emerald-100/80 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300' },
+        idea:    { label: 'Idea',    color: '#0284C7', badge: 'bg-sky-100/80 text-sky-900 dark:bg-sky-950/60 dark:text-sky-300' },
+        find:    { label: 'Find',    color: '#9333EA', badge: 'bg-purple-100/80 text-purple-900 dark:bg-purple-950/60 dark:text-purple-300' },
+      };
+
+      const STOP_WORDS = new Set([
+        'about','after','again','against','almost','also','always','among','another','around','because','been','before','being',
+        'between','both','cannot','could','does','doing','done','down','during','each','either','else','enough','even','ever',
+        'every','from','further','have','having','here','hers','herself','himself','into','itself','just','keep','know','like',
+        'made','make','many','more','most','much','must','myself','neither','never','note','notes','only','other','ours','ourselves',
+        'over','really','same','should','some','something','still','such','than','that','their','theirs','them','themselves','then',
+        'there','these','they','thing','things','think','thinking','this','those','thought','thoughts','through','time','today','under',
+        'until','very','want','were','what','when','where','which','while','with','without','would','write','writing','your','yours'
+      ]);
+
+      const DEFAULT_SITE = {
+        title: "Vikas Gaur's Corner",
+        author: 'Vikas Gaur',
+        bio: "A quiet digital garden for my thoughts, reading notes, half-formed ideas, and the connections between them.",
+      };
+
+      const STARTER_POSTS = [
+        {
+          id: 'welcome-1',
+          title: "Welcome to Vikas Gaur's Corner",
+          category: 'thought',
+          body: "A quiet digital garden to keep my thoughts, reading notes, ideas, and memories in one place I own.\n\nInstead of letting notes sit in isolation, I can connect them using [[Notes on slow reading]] or explore how ideas link together in the Graph view.",
+          sourceTitle: '',
+          sourceUrl: '',
+          tags: ['welcome', 'garden'],
+          pinned: true,
+          isExample: true,
+          createdAt: new Date(Date['now']() - 1000 * 60 * 60 * 3).toISOString(),
+        },
+        {
+          id: 'starter-2',
+          title: 'Notes on slow reading',
+          category: 'reading',
+          body: "> A book worth reading once is worth reading slowly enough to argue with in the margins.\n\nWhen a paragraph sparks a question, I jot it down here and connect it to [[The one-paragraph rule]] so the idea actually sticks.",
+          sourceTitle: 'Reading Notebook',
+          sourceUrl: '',
+          tags: ['books', 'learning'],
+          pinned: false,
+          isExample: true,
+          createdAt: new Date(Date['now']() - 1000 * 60 * 60 * 28).toISOString(),
+        },
+        {
+          id: 'starter-3',
+          title: 'The one-paragraph rule',
+          category: 'idea',
+          body: "Whenever an essay, book, or conversation genuinely shifts my perspective, write **one honest paragraph** explaining what changed—and link it to older thoughts like [[Welcome to Vikas Gaur's Corner]].",
+          sourceTitle: '',
+          sourceUrl: '',
+          tags: ['learning', 'writing'],
+          pinned: false,
+          isExample: true,
+          createdAt: new Date(Date['now']() - 1000 * 60 * 60 * 72).toISOString(),
+        },
+      ];
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {}
+      }
+
+      let state = {
+        site: Object.assign({}, DEFAULT_SITE, loadStorage(STORAGE_KEY_SITE, {})),
+        posts: loadStorage(STORAGE_KEY_POSTS, null) || STARTER_POSTS.slice(),
+        activeCategory: 'all',
+        activeTag: null,
+        searchQuery: '',
+        activeView: 'stream',
+        readingPostId: null,
+        navStack: [],
+        previewMode: false,
+        pendingConfirmAction: null,
+        gh: loadStorage(STORAGE_KEY_GH, { repo: '', token: '' }),
+        quickImageDataUrl: '',
+        composerImageSrc: '',
+        composerImageIsNew: false,
+        localImageCache: {},
+        graphShowTagEdges: true,
+      };
+
+      const el = {
+        navSiteTitle: document.getElementById('navSiteTitle'),
+        heroSiteTitle: document.getElementById('heroSiteTitle'),
+        heroBio: document.getElementById('heroBio'),
+        footerAuthor: document.getElementById('footerAuthor'),
+        footerClearExamplesBtn: document.getElementById('footerClearExamplesBtn'),
+        footerExportBtn: document.getElementById('footerExportBtn'),
+        ownerUnlockBtn: document.getElementById('ownerUnlockBtn'),
+        ownerUnlockLabel: document.getElementById('ownerUnlockLabel'),
+        viewStreamBtn: document.getElementById('viewStreamBtn'),
+        viewGraphBtn: document.getElementById('viewGraphBtn'),
+        openPublishBtn: document.getElementById('openPublishBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        newPostBtn: document.getElementById('newPostBtn'),
+        statCount: document.getElementById('statCount'),
+        statLinks: document.getElementById('statLinks'),
+        statTopics: document.getElementById('statTopics'),
+        statUpdated: document.getElementById('statUpdated'),
+        syncStatusDot: document.getElementById('syncStatusDot'),
+        heroSection: document.getElementById('heroSection'),
+        quickCaptureSection: document.getElementById('quickCaptureSection'),
+        controlsSection: document.getElementById('controlsSection'),
+        graphSection: document.getElementById('graphSection'),
+        graphCanvasWrap: document.getElementById('graphCanvasWrap'),
+        graphCanvas: document.getElementById('graphCanvas'),
+        graphTagEdgesToggle: document.getElementById('graphTagEdgesToggle'),
+        feedSection: document.getElementById('feedSection'),
+        emptyState: document.getElementById('emptyState'),
+        readerView: document.getElementById('readerView'),
+        backBtnLabel: document.getElementById('backBtnLabel'),
+        breadcrumbTrail: document.getElementById('breadcrumbTrail'),
+        readerContent: document.getElementById('readerContent'),
+        connectionsPanel: document.getElementById('connectionsPanel'),
+        tagFilterRow: document.getElementById('tagFilterRow'),
+        searchInput: document.getElementById('searchInput'),
+        quickNoteInput: document.getElementById('quickNoteInput'),
+        quickLinkMenu: document.getElementById('quickLinkMenu'),
+        quickRelatedBar: document.getElementById('quickRelatedBar'),
+        quickRelatedList: document.getElementById('quickRelatedList'),
+        quickCategorySelect: document.getElementById('quickCategorySelect'),
+        quickImageInput: document.getElementById('quickImageInput'),
+        quickImagePreviewWrap: document.getElementById('quickImagePreviewWrap'),
+        quickImagePreview: document.getElementById('quickImagePreview'),
+        removeQuickImageBtn: document.getElementById('removeQuickImageBtn'),
+        composerModal: document.getElementById('composerModal'),
+        composerHeading: document.getElementById('composerHeading'),
+        editPostId: document.getElementById('editPostId'),
+        edCategory: document.getElementById('postCategory'),
+        edPinned: document.getElementById('postPinned'),
+        edTitle: document.getElementById('postTitle'),
+        edBody: document.getElementById('postBody'),
+        composerLinkMenu: document.getElementById('composerLinkMenu'),
+        composerRelatedBox: document.getElementById('composerRelatedBox'),
+        composerRelatedList: document.getElementById('composerRelatedList'),
+        edPreview: document.getElementById('postPreview'),
+        formatToolbar: document.getElementById('formatToolbar'),
+        togglePreviewBtn: document.getElementById('togglePreviewBtn'),
+        edImageInput: document.getElementById('postImageInput'),
+        edImageBtnLabel: document.getElementById('postImageBtnLabel'),
+        edImagePreviewWrap: document.getElementById('postImagePreviewWrap'),
+        edImagePreview: document.getElementById('postImagePreview'),
+        edImageCaption: document.getElementById('postImageCaption'),
+        removePostImageBtn: document.getElementById('removePostImageBtn'),
+        edSourceTitle: document.getElementById('postSourceTitle'),
+        edSourceUrl: document.getElementById('postSourceUrl'),
+        edTags: document.getElementById('postTags'),
+        wordCountIndicator: document.getElementById('wordCountIndicator'),
+        savePostBtn: document.getElementById('savePostBtn'),
+        settingsModal: document.getElementById('settingsModal'),
+        settingTitle: document.getElementById('settingTitle'),
+        settingAuthor: document.getElementById('settingAuthor'),
+        settingBio: document.getElementById('settingBio'),
+        publishModal: document.getElementById('publishModal'),
+        ghBadge: document.getElementById('ghBadge'),
+        ghRepoInput: document.getElementById('ghRepoInput'),
+        ghTokenInput: document.getElementById('ghTokenInput'),
+        disconnectGhBtn: document.getElementById('disconnectGhBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmActionBtn: document.getElementById('confirmActionBtn'),
+        lightboxModal: document.getElementById('lightboxModal'),
+        lightboxImg: document.getElementById('lightboxImg'),
+        lightboxCaption: document.getElementById('lightboxCaption'),
+        toast: document.getElementById('toast'),
+        toastInner: document.getElementById('toastInner'),
+        themeIcon: document.getElementById('themeIcon'),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastInner.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function resolveImageSrc(imgPath) {
+        if (!imgPath) return '';
+        if (state.localImageCache[imgPath]) return state.localImageCache[imgPath];
+        return imgPath;
+      }
+
+      function isOwnerMode() {
+        const cfg = state['gh'];
+        return Boolean(cfg && cfg.repo && cfg.token);
+      }
+
+      function getNoteLabel(entry) {
+        if (!entry) return '';
+        if (entry.title && entry.title.trim()) return entry.title.trim();
+        const plain = (entry.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/[*_`>#-]/g, '').trim();
+        if (!plain) return 'Untitled note';
+        const firstLine = plain.split('\n')[0].trim();
+        return firstLine.length > 48 ? firstLine.slice(0, 48).trim() + '…' : firstLine;
+      }
+
+      function normalizeKey(str) {
+        return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function extractWikiLinks(text) {
+        const matches = [];
+        const re = /\[\[([^\[\]]+)\]\]/g;
+        let m;
+        while ((m = re.exec(text || '')) !== null) {
+          const raw = m[1].trim();
+          const dest = raw.split('|')[0].trim();
+          if (dest) matches.push(dest);
+        }
+        return Array.from(new Set(matches));
+      }
+
+      function findPostByLinkTarget(dest) {
+        const key = normalizeKey(dest);
+        if (!key) return null;
+        return state.posts.find(item =>
+          normalizeKey(item.title) === key ||
+          normalizeKey(getNoteLabel(item)) === key ||
+          item['id'] === dest
+        ) || null;
+      }
+
+      function getOutgoingLinks(entry) {
+        const dests = extractWikiLinks(entry.body || '');
+        return dests['map'](t => ({ dest: t, entry: findPostByLinkTarget(t) }));
+      }
+
+      function getBacklinks(targetEntry) {
+        if (!targetEntry) return [];
+        const keys = new Set([normalizeKey(targetEntry.title), normalizeKey(getNoteLabel(targetEntry))].filter(Boolean));
+        const results = [];
+        state.posts.forEach(item => {
+          if (item['id'] === targetEntry['id']) return;
+          const links = extractWikiLinks(item.body || '');
+          const matched = links.find(l => keys.has(normalizeKey(l)) || l === targetEntry['id']);
+          if (matched) {
+            const lines = (item.body || '').split('\n').filter(Boolean);
+            const matchLine = lines.find(line => line.toLowerCase().includes('[[' + matched.toLowerCase())) || lines[0] || '';
+            const snippet = matchLine.replace(/\[\[([^\]]+)\]\]/g, '$1').trim();
+            results.push({
+              entry: item,
+              snippet: snippet.length > 140 ? snippet.slice(0, 140).trim() + '…' : snippet,
+            });
+          }
+        });
+        return results;
+      }
+
+      function extractKeywords(text) {
+        return String(text || '')
+          .toLowerCase()
+          .replace(/\[\[([^\]]+)\]\]/g, ' $1 ')
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 4 && !STOP_WORDS.has(w));
+      }
+
+      function findRelatedPosts(draftText, draftTags = [], excludeId = null, alreadyLinkedTexts = []) {
+        const words = Array.from(new Set(extractKeywords(draftText)));
+        const tagSet = new Set((draftTags || [])['map'](t => t.toLowerCase().trim()).filter(Boolean));
+        if (words.length === 0 && tagSet.size === 0) return [];
+
+        const linkedKeys = new Set(alreadyLinkedTexts['map'](normalizeKey));
+        const scored = [];
+
+        state.posts.forEach(item => {
+          if (excludeId && item['id'] === excludeId) return;
+          const labelKey = normalizeKey(getNoteLabel(item));
+          const titleKey = normalizeKey(item.title);
+          if (linkedKeys.has(labelKey) || (titleKey && linkedKeys.has(titleKey))) return;
+
+          const pTitleWords = new Set(extractKeywords(item.title || ''));
+          const pBodyWords = new Set(extractKeywords(item.body || ''));
+          const pTags = new Set((item.tags || [])['map'](t => t.toLowerCase()));
+
+          let score = 0;
+          const reasons = [];
+
+          words.forEach(w => {
+            if (pTitleWords.has(w)) {
+              score += 3;
+              if (reasons.length < 2) reasons.push(w);
+            } else if (pBodyWords.has(w)) {
+              score += 1;
+              if (reasons.length < 2) reasons.push(w);
+            }
+          });
+
+          tagSet.forEach(t => {
+            if (pTags.has(t)) {
+              score += 4;
+              reasons.unshift('#' + t);
+            }
+          });
+
+          if (score >= 2) {
+            scored.push({ entry: item, score, reason: reasons[0] || '' });
+          }
+        });
+
+        return scored.sort((a, b) => b.score - a.score).slice(0, 4);
+      }
+
+      function countTotalConnections() {
+        let count = 0;
+        state.posts.forEach(item => {
+          extractWikiLinks(item.body || '').forEach(t => {
+            if (findPostByLinkTarget(t)) count++;
+          });
+        });
+        return count;
+      }
+
+      function renderMarkdown(raw) {
+        const text = escapeHtml(raw || '').trim();
+        if (!text) return '';
+
+        const blocks = text.split(/\n{2,}/);
+        return blocks['map'](block => {
+          const lines = block.split('\n');
+          if (lines.every(l => l.trim().startsWith('&gt;'))) {
+            const inner = lines['map'](l => l.trim().replace(/^&gt;\s?/, '')).join('<br>');
+            return '<blockquote>' + formatInline(inner) + '</blockquote>';
+          }
+          if (lines.every(l => /^[-*]\s+/.test(l.trim()))) {
+            const items = lines['map'](l => '<li>' + formatInline(l.trim().replace(/^[-*]\s+/, '')) + '</li>').join('');
+            return '<ul>' + items + '</ul>';
+          }
+          return '<p>' + formatInline(lines.join('<br>')) + '</p>';
+        }).join('');
+      }
+
+      function formatInline(s) {
+        return s
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/\[\[([^\[\]]+)\]\]/g, (full, inner) => {
+            const parts = inner.split('|');
+            const dest = parts[0].trim();
+            const display = (parts[1] || dest).trim();
+            const found = findPostByLinkTarget(dest);
+            const cls = found ? 'wikilink-btn' : 'wikilink-btn unresolved';
+            const titleAttr = found ? `Open note: ${escapeHtml(getNoteLabel(found))}` : 'Note not created yet — click to create';
+            return `<button type="button" class="${cls}" data-wikilink="${escapeHtml(dest)}" title="${titleAttr}">${escapeHtml(display)}</button>`;
+          });
+      }
+
+      function formatDate(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function readingTime(text) {
+        const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+        const mins = Math.max(1, Math.round(words / 200));
+        return words < 45 ? `${words} words` : `${mins} min read`;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta['style'].position = 'fixed';
+        ta['style'].opacity = '0';
+        document.body.appendChild(ta);
+        ta['select']();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard');
+        } catch (err) {
+          showToast('Could not copy automatically');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function compressImageFile(file, maxDim = 1400, quality = 0.84) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.onload = () => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadImageToGitHub(dataUrl) {
+        const cfg = state['gh'];
+        if (!cfg || !cfg.repo || !cfg.token) return dataUrl;
+        const repo = cfg.repo.trim();
+        const token = cfg.token.trim();
+        if (!repo.includes('/')) return dataUrl;
+        const base64 = dataUrl.split(',')[1];
+        if (!base64) return dataUrl;
+
+        const filename = 'images/photo-' + Date['now']() + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+        const apiUrl = 'https://api.github.com/repos/' + repo + '/contents/' + filename;
+        try {
+          showToast('Uploading photo to GitHub...');
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: 'Add photo ' + filename, content: base64 })
+          });
+          if (putRes.ok) {
+            state.localImageCache[filename] = dataUrl;
+            return filename;
+          }
+          showToast('Photo upload failed — saved locally');
+          return dataUrl;
+        } catch (err) {
+          showToast('Could not upload photo right now');
+          return dataUrl;
+        }
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        el.themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+        if (state.activeView === 'graph') drawGraphFrame();
+      }
+
+      function initTheme() {
+        applyTheme(loadStorage(STORAGE_KEY_THEME, 'light'));
+      }
+
+      function getFilteredPosts() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.posts
+          .filter(item => {
+            if (state.activeCategory !== 'all' && item.category !== state.activeCategory) return false;
+            if (state.activeTag && !(item.tags || []).includes(state.activeTag)) return false;
+            if (q) {
+              const hay = [item.title, item.body, item.sourceTitle, (item.tags || []).join(' ')].join(' ').toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
+      }
+
+      function getAllTags() {
+        const counts = {};
+        state.posts.forEach(item => {
+          (item.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      }
+
+      function createWikiAutocomplete(textarea, menuEl, getExcludeId) {
+        let activeIndex = 0;
+        let currentMatches = [];
+        let triggerStart = -1;
+
+        function close() {
+          menuEl.classList.add('hidden');
+          menuEl.innerHTML = '';
+          currentMatches = [];
+          triggerStart = -1;
+          activeIndex = 0;
+        }
+
+        function insertSelection(label) {
+          if (triggerStart === -1) return;
+          const pos = textarea.selectionStart;
+          const before = textarea.value.slice(0, triggerStart);
+          const after = textarea.value.slice(pos);
+          const cleanAfter = after.startsWith(']]') ? after.slice(2) : after;
+          const inserted = `[[${label}]]`;
+          textarea.value = before + inserted + cleanAfter;
+          const nextPos = before.length + inserted.length;
+          textarea.focus();
+          textarea.selectionStart = nextPos;
+          textarea.selectionEnd = nextPos;
+          close();
+          textarea.dispatchEvent(new Event('input'));
+        }
+
+        function renderMenu() {
+          if (currentMatches.length === 0) {
+            close();
+            return;
+          }
+          menuEl.innerHTML = currentMatches['map']((item, i) => {
+            const label = getNoteLabel(item);
+            const meta = CATEGORY_META[item.category] || CATEGORY_META.thought;
+            const activeCls = i === activeIndex ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
+            return `<button type="button" data-wiki-opt="${i}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors ${activeCls}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span>
+                <span class="font-medium text-ink dark:text-darkink truncate">${escapeHtml(label)}</span>
+              </span>
+              <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">${formatDate(item.createdAt)}</span>
+            </button>`;
+          }).join('');
+          menuEl.classList.remove('hidden');
+        }
+
+        function update() {
+          const pos = textarea.selectionStart;
+          const upToCursor = textarea.value.slice(0, pos);
+          const idx = upToCursor.lastIndexOf('[[');
+          if (idx === -1) { close(); return; }
+          const query = upToCursor.slice(idx + 2);
+          if (query.includes(']]') || query.includes('\n')) { close(); return; }
+
+          triggerStart = idx;
+          const q = query.trim().toLowerCase();
+          const excludeId = getExcludeId ? getExcludeId() : null;
+          currentMatches = state.posts
+            .filter(item => item['id'] !== excludeId)
+            .filter(item => !q || getNoteLabel(item).toLowerCase().includes(q) || (item.tags || []).some(t => t.includes(q)))
+            .slice(0, 7);
+
+          activeIndex = 0;
+          renderMenu();
+        }
+
+        textarea.addEventListener('input', update);
+        textarea.addEventListener('click', update);
+        textarea.addEventListener('keydown', (evt) => {
+          if (menuEl.classList.contains('hidden') || currentMatches.length === 0) return;
+          if (evt.key === 'ArrowDown') {
+            evt.preventDefault();
+            activeIndex = (activeIndex + 1) % currentMatches.length;
+            renderMenu();
+          } else if (evt.key === 'ArrowUp') {
+            evt.preventDefault();
+            activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+            renderMenu();
+          } else if (evt.key === 'Enter' || evt.key === 'Tab') {
+            evt.preventDefault();
+            insertSelection(getNoteLabel(currentMatches[activeIndex]));
+          } else if (evt.key === 'Escape') {
+            evt.preventDefault();
+            close();
+          }
+        });
+
+        menuEl.addEventListener('mousedown', (evt) => {
+          evt.preventDefault();
+          const btn = evt['target'].closest('[data-wiki-opt]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.wikiOpt);
+          if (currentMatches[idx]) insertSelection(getNoteLabel(currentMatches[idx]));
+        });
+
+        return {
+          close,
+          triggerNow() {
+            const pos = textarea.selectionStart;
+            const before = textarea.value.slice(0, pos);
+            const after = textarea.value.slice(pos);
+            const spacer = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+            textarea.value = before + spacer + '[[' + after;
+            const nextPos = before.length + spacer.length + 2;
+            textarea.focus();
+            textarea.selectionStart = nextPos;
+            textarea.selectionEnd = nextPos;
+            update();
+          }
+        };
+      }
+
+      const quickAuto = createWikiAutocomplete(el.quickNoteInput, el.quickLinkMenu, () => null);
+      const composerAuto = createWikiAutocomplete(el.edBody, el.composerLinkMenu, () => el.editPostId.value || null);
+
+      function insertWikiLinkAtCursor(textarea, label) {
+        const pos = textarea.selectionStart != null ? textarea.selectionStart : textarea.value.length;
+        const before = textarea.value.slice(0, pos);
+        const after = textarea.value.slice(pos);
+        const spacer = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+        const token = `[[${label}]]`;
+        textarea.value = before + spacer + token + after;
+        const nextPos = before.length + spacer.length + token.length;
+        textarea.focus();
+        textarea.selectionStart = nextPos;
+        textarea.selectionEnd = nextPos;
+        textarea.dispatchEvent(new Event('input'));
+      }
+
+      function updateQuickRelated() {
+        const text = el.quickNoteInput.value;
+        const linked = extractWikiLinks(text);
+        const related = findRelatedPosts(text, [], null, linked);
+        if (related.length === 0) {
+          el.quickRelatedBar.classList.add('hidden');
+          el.quickRelatedList.innerHTML = '';
+          return;
+        }
+        el.quickRelatedBar.classList.remove('hidden');
+        el.quickRelatedList.innerHTML = related['map'](r => {
+          const label = getNoteLabel(r.entry);
+          return `<button type="button" data-quick-link="${escapeHtml(label)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-paper dark:bg-darkbg border border-stone-200 dark:border-stone-700 hover:border-accent text-xs text-ink dark:text-darkink transition-colors">
+            <span class="text-accent font-medium">+</span>
+            <span class="truncate max-w-[200px]">${escapeHtml(label)}</span>
+          </button>`;
+        }).join('');
+      }
+
+      function updateComposerRelated() {
+        const text = el.edTitle.value + ' ' + el.edBody.value;
+        const tags = el.edTags.value.split(',')['map'](t => t.trim()).filter(Boolean);
+        const linked = extractWikiLinks(el.edBody.value);
+        const excludeId = el.editPostId.value || null;
+        const related = findRelatedPosts(text, tags, excludeId, linked);
+        if (related.length === 0) {
+          el.composerRelatedBox.classList.add('hidden');
+          el.composerRelatedList.innerHTML = '';
+          return;
+        }
+        el.composerRelatedBox.classList.remove('hidden');
+        el.composerRelatedList.innerHTML = related['map'](r => {
+          const label = getNoteLabel(r.entry);
+          return `<button type="button" data-comp-link="${escapeHtml(label)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 hover:border-accent text-xs text-ink dark:text-darkink transition-colors">
+            <span class="text-accent font-medium">+</span>
+            <span class="truncate max-w-[220px]">${escapeHtml(label)}</span>
+            ${r.reason ? `<span class="text-[10px] text-muted dark:text-darkmuted">(${escapeHtml(r.reason)})</span>` : ''}
+          </button>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openNoteById(noteId, pushHistory = true) {
+        const found = state.posts.find(item => item['id'] === noteId);
+        if (!found) return;
+        if (pushHistory && state.readingPostId && state.readingPostId !== noteId) {
+          state.navStack.push(state.readingPostId);
+        }
+        state.readingPostId = noteId;
+        stopGraphLoop();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleWikiLinkClick(dest) {
+        const found = findPostByLinkTarget(dest);
+        if (found) {
+          openNoteById(found['id'], true);
+        } else if (isOwnerMode()) {
+          openComposer(null, '', 'thought', '', dest);
+        } else {
+          showToast(`"${dest}" hasn't been written yet`);
+        }
+      }
+
+      let graphNodes = [];
+      let graphEdges = [];
+      let graphAnimId = null;
+      let hoveredNode = null;
+      let draggedNode = null;
+      let dragMoved = false;
+
+      function buildGraphData() {
+        const wrap = el.graphCanvasWrap;
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 480;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        const prevPos = {};
+        graphNodes.forEach(n => { prevPos[n['id']] = { x: n.x, y: n.y }; });
+
+        const list = getFilteredPosts();
+        const nodeMap = {};
+        graphNodes = list['map']((item, idx) => {
+          const angle = (idx / Math.max(1, list.length)) * Math.PI * 2;
+          const radius = Math.min(w, h) * 0.28;
+          const old = prevPos[item['id']];
+          const node = {
+            id: item['id'],
+            entry: item,
+            label: getNoteLabel(item),
+            color: (CATEGORY_META[item.category] || CATEGORY_META.thought).color,
+            x: old ? old.x : cx + Math.cos(angle) * radius + (Math.random() - 0.5) * 30,
+            y: old ? old.y : cy + Math.sin(angle) * radius + (Math.random() - 0.5) * 30,
+            vx: 0,
+            vy: 0,
+            deg: 0,
+          };
+          nodeMap[item['id']] = node;
+          return node;
+        });
+
+        graphEdges = [];
+        const edgeKeys = new Set();
+
+        list.forEach(item => {
+          extractWikiLinks(item.body || '').forEach(t => {
+            const destEntry = findPostByLinkTarget(t);
+            if (destEntry && destEntry['id'] !== item['id'] && nodeMap[destEntry['id']]) {
+              const key = [item['id'], destEntry['id']].sort().join('::') + '::wiki';
+              if (!edgeKeys.has(key)) {
+                edgeKeys.add(key);
+                graphEdges.push({ src: nodeMap[item['id']], dst: nodeMap[destEntry['id']], kind: 'wiki' });
+                nodeMap[item['id']].deg++;
+                nodeMap[destEntry['id']].deg++;
+              }
+            }
+          });
+        });
+
+        if (state.graphShowTagEdges) {
+          for (let i = 0; i < list.length; i++) {
+            const tagsA = new Set(list[i].tags || []);
+            if (tagsA.size === 0) continue;
+            for (let j = i + 1; j < list.length; j++) {
+              const shared = (list[j].tags || []).some(t => tagsA.has(t));
+              if (shared) {
+                const idA = list[i]['id'];
+                const idB = list[j]['id'];
+                const wikiKey = [idA, idB].sort().join('::') + '::wiki';
+                const tagKey = [idA, idB].sort().join('::') + '::tag';
+                if (!edgeKeys.has(wikiKey) && !edgeKeys.has(tagKey)) {
+                  edgeKeys.add(tagKey);
+                  graphEdges.push({ src: nodeMap[idA], dst: nodeMap[idB], kind: 'tag' });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function stepGraphPhysics() {
+        const w = el.graphCanvasWrap.clientWidth || 640;
+        const h = el.graphCanvasWrap.clientHeight || 480;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        for (let i = 0; i < graphNodes.length; i++) {
+          const a = graphNodes[i];
+          for (let j = i + 1; j < graphNodes.length; j++) {
+            const b = graphNodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const force = 2200 / (dist * dist);
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            if (a !== draggedNode) { a.vx -= fx; a.vy -= fy; }
+            if (b !== draggedNode) { b.vx += fx; b.vy += fy; }
+          }
+        }
+
+        graphEdges.forEach(edge => {
+          const dx = edge.dst.x - edge.src.x;
+          const dy = edge.dst.y - edge.src.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const desired = edge.kind === 'wiki' ? 115 : 155;
+          const k = edge.kind === 'wiki' ? 0.018 : 0.006;
+          const f = (dist - desired) * k;
+          const fx = (dx / dist) * f;
+          const fy = (dy / dist) * f;
+          if (edge.src !== draggedNode) { edge.src.vx += fx; edge.src.vy += fy; }
+          if (edge.dst !== draggedNode) { edge.dst.vx -= fx; edge.dst.vy -= fy; }
+        });
+
+        graphNodes.forEach(n => {
+          if (n === draggedNode) return;
+          n.vx += (cx - n.x) * 0.0045;
+          n.vy += (cy - n.y) * 0.0045;
+          n.vx *= 0.86;
+          n.vy *= 0.86;
+          n.x = Math.max(36, Math.min(w - 36, n.x + n.vx));
+          n.y = Math.max(36, Math.min(h - 36, n.y + n.vy));
+        });
+      }
+
+      function drawGraphFrame() {
+        const canvas = el.graphCanvas;
+        const wrap = el.graphCanvasWrap;
+        if (!canvas || !wrap) return;
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 480;
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx['save']();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const neighbors = new Set();
+        if (hoveredNode) {
+          const hid = hoveredNode['id'];
+          neighbors.add(hid);
+          graphEdges.forEach(edge => {
+            if (edge.src['id'] === hid) neighbors.add(edge.dst['id']);
+            if (edge.dst['id'] === hid) neighbors.add(edge.src['id']);
+          });
+        }
+
+        graphEdges.forEach(edge => {
+          const isLit = hoveredNode && (edge.src['id'] === hoveredNode['id'] || edge.dst['id'] === hoveredNode['id']);
+          ctx.beginPath();
+          if (edge.kind === 'tag') ctx.setLineDash([4, 4]);
+          else ctx.setLineDash([]);
+          ctx.moveTo(edge.src.x, edge.src.y);
+          ctx.lineTo(edge.dst.x, edge.dst.y);
+          if (isLit) {
+            ctx.strokeStyle = edge.kind === 'wiki' ? '#A65D37' : (isDark ? 'rgba(234,231,225,0.45)' : 'rgba(28,27,25,0.35)');
+            ctx.lineWidth = edge.kind === 'wiki' ? 2.2 : 1.3;
+          } else {
+            const dim = hoveredNode ? 0.12 : 1;
+            ctx.strokeStyle = edge.kind === 'wiki'
+              ? (isDark ? `rgba(224,154,114,${0.5 * dim})` : `rgba(166,93,55,${0.48 * dim})`)
+              : (isDark ? `rgba(154,148,138,${0.25 * dim})` : `rgba(107,102,94,${0.22 * dim})`);
+            ctx.lineWidth = edge.kind === 'wiki' ? 1.6 : 1;
+          }
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        graphNodes.forEach(n => {
+          const r = Math.min(14, 6 + n.deg * 1.8);
+          const isFocus = !hoveredNode || neighbors.has(n['id']);
+          ctx.globalAlpha = isFocus ? 1 : 0.2;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, hoveredNode === n ? r + 2.5 : r, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.fill();
+          ctx.lineWidth = hoveredNode === n ? 2.5 : 1.5;
+          ctx.strokeStyle = isDark ? '#1C1C1A' : '#FAF9F6';
+          ctx.stroke();
+
+          const shortLabel = n.label.length > 26 ? n.label.slice(0, 26) + '…' : n.label;
+          ctx.font = (hoveredNode === n ? '600 12px ' : '500 11px ') + 'Inter, system-ui, sans-serif';
+          ctx.fillStyle = isDark ? '#EAE7E1' : '#1C1B19';
+          ctx.textAlign = 'center';
+          ctx.fillText(shortLabel, n.x, n.y + r + 15);
+        });
+
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function startGraphLoop() {
+        stopGraphLoop();
+        buildGraphData();
+        function tick() {
+          stepGraphPhysics();
+          drawGraphFrame();
+          graphAnimId = requestAnimationFrame(tick);
+        }
+        graphAnimId = requestAnimationFrame(tick);
+      }
+
+      function stopGraphLoop() {
+        if (graphAnimId) {
+          cancelAnimationFrame(graphAnimId);
+          graphAnimId = null;
+        }
+      }
+
+      function hitTestNode(clientX, clientY) {
+        const rect = el.graphCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect['top'];
+        for (let i = graphNodes.length - 1; i >= 0; i--) {
+          const n = graphNodes[i];
+          const r = Math.min(14, 6 + n.deg * 1.8) + 8;
+          const dx = x - n.x;
+          const dy = y - n.y;
+          if (dx * dx + dy * dy <= r * r) return n;
+        }
+        return null;
+      }
+
+      el.graphCanvas.addEventListener('pointerdown', (evt) => {
+        const hit = hitTestNode(evt.clientX, evt.clientY);
+        if (hit) {
+          draggedNode = hit;
+          dragMoved = false;
+          el.graphCanvas.setPointerCapture(evt.pointerId);
+        }
+      });
+
+      el.graphCanvas.addEventListener('pointermove', (evt) => {
+        if (draggedNode) {
+          const rect = el.graphCanvas.getBoundingClientRect();
+          draggedNode.x = evt.clientX - rect.left;
+          draggedNode.y = evt.clientY - rect['top'];
+          draggedNode.vx = 0;
+          draggedNode.vy = 0;
+          dragMoved = true;
+          return;
+        }
+        const hit = hitTestNode(evt.clientX, evt.clientY);
+        hoveredNode = hit;
+        el.graphCanvas['style'].cursor = hit ? 'pointer' : 'grab';
+      });
+
+      el.graphCanvas.addEventListener('pointerup', () => {
+        if (draggedNode) {
+          const clicked = !dragMoved ? draggedNode : null;
+          draggedNode = null;
+          if (clicked) openNoteById(clicked['id'], false);
+        }
+      });
+
+      el.graphCanvas.addEventListener('pointerleave', () => {
+        hoveredNode = null;
+        draggedNode = null;
+      });
+
+      function render() {
+        const owner = isOwnerMode();
+        const siteCfg = state['site'];
+
+        el.openPublishBtn.classList.toggle('hidden', !owner);
+        el.openSettingsBtn.classList.toggle('hidden', !owner);
+        el.newPostBtn.classList.toggle('hidden', !owner);
+        el.footerExportBtn.classList.toggle('hidden', !owner);
+        el.ownerUnlockLabel.textContent = owner ? 'Owner mode' : 'Owner';
+
+        const isGraph = state.activeView === 'graph' && !state.readingPostId;
+        el.viewStreamBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ' +
+          (!isGraph ? 'bg-white dark:bg-darkcard text-ink dark:text-darkink shadow-xs' : 'text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink');
+        el.viewGraphBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ' +
+          (isGraph ? 'bg-white dark:bg-darkcard text-ink dark:text-darkink shadow-xs' : 'text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink');
+
+        document.title = siteCfg.title + ' — Digital Garden';
+        el.navSiteTitle.textContent = siteCfg.title;
+        el.heroSiteTitle.textContent = siteCfg.title;
+        el.heroBio.textContent = siteCfg['bio'];
+        el.footerAuthor.textContent = siteCfg['author'] ? `Written by ${siteCfg['author']}` : 'Personal Digital Garden';
+
+        const hasExamples = state.posts.some(item => item.isExample);
+        el.footerClearExamplesBtn.classList.toggle('hidden', !(owner && hasExamples));
+
+        const total = state.posts.length;
+        const totalLinks = countTotalConnections();
+        const tags = getAllTags();
+        el.statCount.textContent = `${total} ${total === 1 ? 'note' : 'notes'}`;
+        el.statLinks.textContent = `${totalLinks} ${totalLinks === 1 ? 'connection' : 'connections'}`;
+        el.statTopics.textContent = `${tags.length} ${tags.length === 1 ? 'topic' : 'topics'}`;
+        if (total > 0) {
+          const latest = state.posts.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+          el.statUpdated.textContent = 'Last posted ' + formatDate(latest.createdAt);
+        } else {
+          el.statUpdated.textContent = 'Ready for your first note';
+        }
+
+        document.querySelectorAll('.cat-tab').forEach(btn => {
+          const active = btn.dataset['cat'] === state.activeCategory;
+          btn.className = 'cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap ' +
+            (active
+              ? 'bg-ink text-paper dark:bg-darkink dark:text-darkbg'
+              : 'text-muted dark:text-darkmuted hover:bg-stone-200/70 dark:hover:bg-stone-800');
+        });
+
+        if (tags.length > 0) {
+          el.tagFilterRow.innerHTML = tags.slice(0, 14)['map'](([tag, count]) => {
+            const active = state.activeTag === tag;
+            return `<button type="button" data-tag="${escapeHtml(tag)}" class="tag-pill text-[11px] px-2.5 py-1 rounded-md border transition-colors ${
+              active
+                ? 'border-accent bg-accent/10 text-accent font-medium'
+                : 'border-stone-200 dark:border-stone-800 text-muted dark:text-darkmuted hover:border-stone-300 dark:hover:border-stone-700'
+            }">#${escapeHtml(tag)} <span class="opacity-60">${count}</span></button>`;
+          }).join('') + (state.activeTag
+            ? `<button type="button" id="clearTagBtn" class="text-[11px] px-2 py-1 text-accent hover:underline">Clear tag</button>`
+            : '');
+        } else {
+          el.tagFilterRow.innerHTML = '';
+        }
+
+        if (state.readingPostId) {
+          const entry = state.posts.find(item => item['id'] === state.readingPostId);
+          if (entry) {
+            el.heroSection.classList.add('hidden');
+            el.quickCaptureSection.classList.add('hidden');
+            el.controlsSection.classList.add('hidden');
+            el.graphSection.classList.add('hidden');
+            el.feedSection.classList.add('hidden');
+            el.emptyState.classList.add('hidden');
+            el.readerView.classList.remove('hidden');
+            renderReader(entry);
+            if (window.lucide) lucide.createIcons();
+            return;
+          } else {
+            state.readingPostId = null;
+          }
+        }
+
+        el.heroSection.classList.remove('hidden');
+        el.quickCaptureSection.classList.toggle('hidden', !owner || isGraph);
+        el.controlsSection.classList.remove('hidden');
+        el.readerView.classList.add('hidden');
+
+        if (isGraph) {
+          el.feedSection.classList.add('hidden');
+          el.emptyState.classList.add('hidden');
+          el.graphSection.classList.remove('hidden');
+          startGraphLoop();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        stopGraphLoop();
+        el.graphSection.classList.add('hidden');
+
+        const filtered = getFilteredPosts();
+        if (filtered.length === 0) {
+          el.feedSection.classList.add('hidden');
+          el.emptyState.classList.remove('hidden');
+        } else {
+          el.emptyState.classList.add('hidden');
+          el.feedSection.classList.remove('hidden');
+          el.feedSection.innerHTML = filtered['map'](renderPostCard).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderPostCard(entry) {
+        const meta = CATEGORY_META[entry.category] || CATEGORY_META.thought;
+        const isLong = (entry.body || '').length > 360;
+        const previewBody = isLong ? entry.body.slice(0, 340).trim() + '...' : entry.body;
+        const outLinks = getOutgoingLinks(entry).filter(l => l.entry);
+        const backlinks = getBacklinks(entry);
+        const connParts = [];
+        if (outLinks.length) connParts.push(`${outLinks.length} ${outLinks.length === 1 ? 'link' : 'links'}`);
+        if (backlinks.length) connParts.push(`${backlinks.length} ${backlinks.length === 1 ? 'backlink' : 'backlinks'}`);
+
+        const tagsHtml = (entry.tags || [])['map'](t =>
+          `<button type="button" data-card-tag="${escapeHtml(t)}" class="text-[11px] text-muted dark:text-darkmuted hover:text-accent transition-colors">#${escapeHtml(t)}</button>`
+        ).join('');
+
+        const sourceHtml = entry.sourceTitle || entry.sourceUrl
+          ? `<div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-stone-800/80 flex items-center gap-1.5 text-xs text-muted dark:text-darkmuted">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+              ${entry.sourceUrl
+                ? `<a href="${escapeHtml(safeUrl(entry.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline truncate">${escapeHtml(entry.sourceTitle || entry.sourceUrl)}</a>`
+                : `<span class="truncate">${escapeHtml(entry.sourceTitle)}</span>`}
+            </div>`
+          : '';
+
+        const eid = escapeHtml(entry['id']);
+        return `
+          <article data-post-id="${eid}" class="group rounded-2xl bg-white dark:bg-darkcard border border-stone-200/80 dark:border-stone-800 p-5 sm:p-6 hover:border-stone-300 dark:hover:border-stone-700 transition-all shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${meta.badge}">${meta.label}</span>
+                ${entry.pinned ? `<span class="inline-flex items-center gap-1 text-[11px] text-accent font-medium"><i data-lucide="pin" class="w-3 h-3"></i>Pinned</span>` : ''}
+                ${entry.isExample ? `<span class="text-[10px] uppercase tracking-wider text-stone-400">Starter</span>` : ''}
+                <span class="text-xs text-muted dark:text-darkmuted">${formatDate(entry.createdAt)}</span>
+              </div>
+              ${isOwnerMode() ? `<div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <button type="button" data-action="edit" data-id="${eid}" title="Edit" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" aria-label="Edit entry">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete" data-id="${eid}" title="Delete" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" aria-label="Delete entry">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>` : ''}
+            </div>
+
+            ${entry.title
+              ? `<h2 class="font-serif text-xl sm:text-[22px] leading-snug text-ink dark:text-darkink mb-2.5">
+                  <button type="button" data-action="read" data-id="${eid}" class="text-left hover:text-accent transition-colors">${escapeHtml(entry.title)}</button>
+                </h2>`
+              : ''}
+
+            ${entry.image ? `
+              <figure class="mb-3.5">
+                <button type="button" data-action="zoom" data-id="${eid}" class="block w-full text-left group/img focus:outline-none">
+                  <img src="${escapeHtml(resolveImageSrc(entry.image))}" alt="${escapeHtml(entry.imageCaption || entry.title || 'Photo')}" loading="lazy" class="w-full max-h-[420px] object-cover rounded-xl border border-stone-200/80 dark:border-stone-800 group-hover/img:opacity-95 transition-opacity" />
+                </button>
+                ${entry.imageCaption ? `<figcaption class="mt-1.5 text-xs italic text-muted dark:text-darkmuted">${escapeHtml(entry.imageCaption)}</figcaption>` : ''}
+              </figure>` : ''}
+
+            ${previewBody ? `<div class="prose-body font-serif text-[15.5px] sm:text-base text-ink/90 dark:text-darkink/90">
+              ${renderMarkdown(previewBody)}
+            </div>` : ''}
+
+            ${isLong
+              ? `<button type="button" data-action="read" data-id="${eid}" class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">Continue reading <i data-lucide="arrow-right" class="w-3 h-3"></i></button>`
+              : ''}
+
+            ${sourceHtml}
+
+            <div class="mt-4 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                ${tagsHtml}
+                ${connParts.length ? `<button type="button" data-action="read" data-id="${eid}" class="inline-flex items-center gap-1 text-[11px] text-accent/90 hover:text-accent font-medium"><i data-lucide="link-2" class="w-3 h-3"></i>${connParts.join(' · ')}</button>` : ''}
+              </div>
+              <button type="button" data-action="read" data-id="${eid}" class="text-[11px] text-stone-400 hover:text-ink dark:hover:text-darkink transition-colors ml-auto">
+                ${readingTime(entry.body)} &rarr;
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderReader(entry) {
+        const meta = CATEGORY_META[entry.category] || CATEGORY_META.thought;
+        const owner = isOwnerMode();
+        const eid = escapeHtml(entry['id']);
+
+        if (state.navStack.length > 0) {
+          const prevEntry = state.posts.find(item => item['id'] === state.navStack[state.navStack.length - 1]);
+          el.backBtnLabel.textContent = prevEntry ? `Back to "${getNoteLabel(prevEntry)}"` : 'Back';
+          el.breadcrumbTrail.textContent = `· ${state.navStack.length} deep`;
+          el.breadcrumbTrail.classList.remove('hidden');
+        } else {
+          el.backBtnLabel.textContent = 'All notes';
+          el.breadcrumbTrail.classList.add('hidden');
+        }
+
+        const tagsHtml = (entry.tags || [])['map'](t =>
+          `<button type="button" data-reader-tag="${escapeHtml(t)}" class="text-xs px-2.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-muted dark:text-darkmuted hover:text-accent transition-colors">#${escapeHtml(t)}</button>`
+        ).join('');
+
+        const sourceHtml = entry.sourceTitle || entry.sourceUrl
+          ? `<div class="mt-6 p-3.5 rounded-xl bg-stone-50 dark:bg-darkbg border border-stone-200/70 dark:border-stone-800 flex items-center gap-2 text-xs text-muted dark:text-darkmuted">
+              <i data-lucide="book-open" class="w-4 h-4 shrink-0 text-accent"></i>
+              <span>Source:</span>
+              ${entry.sourceUrl
+                ? `<a href="${escapeHtml(safeUrl(entry.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="text-accent font-medium hover:underline break-all">${escapeHtml(entry.sourceTitle || entry.sourceUrl)}</a>`
+                : `<span class="font-medium text-ink dark:text-darkink">${escapeHtml(entry.sourceTitle)}</span>`}
+            </div>`
+          : '';
+
+        el.readerContent.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium ${meta.badge}">${meta.label}</span>
+              <span class="text-xs text-muted dark:text-darkmuted">${formatDate(entry.createdAt)}</span>
+              <span class="text-xs text-stone-400">&bull; ${readingTime(entry.body)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-reader-action="copy" data-id="${eid}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+              ${owner ? `<button type="button" data-reader-action="edit" data-id="${eid}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Edit</span>
+              </button>
+              <button type="button" data-reader-action="delete" data-id="${eid}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-muted hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>` : ''}
+            </div>
+          </div>
+
+          ${entry.title ? `<h1 class="font-serif text-2xl sm:text-3xl leading-snug text-ink dark:text-darkink mb-5">${escapeHtml(entry.title)}</h1>` : ''}
+
+          ${entry.image ? `
+            <figure class="mb-6">
+              <button type="button" data-reader-action="zoom" data-id="${eid}" class="block w-full text-left focus:outline-none">
+                <img src="${escapeHtml(resolveImageSrc(entry.image))}" alt="${escapeHtml(entry.imageCaption || entry.title || 'Photo')}" class="max-w-full h-auto max-h-[540px] mx-auto rounded-xl border border-stone-200/80 dark:border-stone-800 object-contain" />
+              </button>
+              ${entry.imageCaption ? `<figcaption class="mt-2 text-xs italic text-center text-muted dark:text-darkmuted">${escapeHtml(entry.imageCaption)}</figcaption>` : ''}
+            </figure>` : ''}
+
+          ${entry.body ? `<div class="prose-body font-serif text-base sm:text-[17px] text-ink/95 dark:text-darkink/95">
+            ${renderMarkdown(entry.body)}
+          </div>` : ''}
+
+          ${sourceHtml}
+
+          ${tagsHtml ? `<div class="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center gap-2 flex-wrap">${tagsHtml}</div>` : ''}
+        `;
+
+        const outgoing = getOutgoingLinks(entry);
+        const backlinks = getBacklinks(entry);
+        const alreadyLinked = outgoing['map'](o => o.dest).concat(backlinks['map'](b => getNoteLabel(b.entry)));
+        const related = findRelatedPosts((entry.title || '') + ' ' + (entry.body || ''), entry.tags || [], entry['id'], alreadyLinked);
+
+        const sections = [];
+
+        sections.push(`
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted dark:text-darkmuted mb-2.5 flex items-center gap-1.5">
+              <i data-lucide="corner-up-left" class="w-3.5 h-3.5 text-accent"></i>
+              <span>Linked mentions (${backlinks.length})</span>
+            </h3>
+            ${backlinks.length > 0
+              ? `<div class="space-y-2">${backlinks['map'](b => `
+                  <button type="button" data-open-note="${escapeHtml(b.entry['id'])}" class="w-full text-left p-3 rounded-xl bg-white dark:bg-darkbg border border-stone-200/80 dark:border-stone-800 hover:border-accent/60 transition-colors block">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="font-serif text-sm font-medium text-ink dark:text-darkink">${escapeHtml(getNoteLabel(b.entry))}</span>
+                      <span class="text-[11px] text-muted dark:text-darkmuted shrink-0">${formatDate(b.entry.createdAt)}</span>
+                    </div>
+                    <p class="text-xs text-muted dark:text-darkmuted line-clamp-2">${escapeHtml(b.snippet)}</p>
+                  </button>`).join('')}
+                </div>`
+              : `<p class="text-xs text-muted dark:text-darkmuted">No other notes link to this thought yet.</p>`}
+          </div>
+        `);
+
+        if (outgoing.length > 0) {
+          sections.push(`
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted dark:text-darkmuted mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-accent"></i>
+                <span>Links from this note (${outgoing.length})</span>
+              </h3>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${outgoing['map'](o => o.entry
+                  ? `<button type="button" data-open-note="${escapeHtml(o.entry['id'])}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 hover:border-accent text-xs font-medium text-ink dark:text-darkink transition-colors">
+                      <span class="w-2 h-2 rounded-full" style="background:${(CATEGORY_META[o.entry.category] || CATEGORY_META.thought).color}"></span>
+                      <span>${escapeHtml(getNoteLabel(o.entry))}</span>
+                    </button>`
+                  : `<button type="button" data-wikilink="${escapeHtml(o.dest)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-stone-300 dark:border-stone-700 text-xs text-muted dark:text-darkmuted hover:text-accent transition-colors">
+                      <span>+ ${escapeHtml(o.dest)}</span>
+                    </button>`
+                ).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        if (related.length > 0) {
+          sections.push(`
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted dark:text-darkmuted mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-accent"></i>
+                <span>Related thoughts</span>
+              </h3>
+              <div class="space-y-2">
+                ${related['map'](r => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-darkbg border border-stone-200/70 dark:border-stone-800">
+                    <button type="button" data-open-note="${escapeHtml(r.entry['id'])}" class="text-left min-w-0 flex-1 hover:text-accent transition-colors">
+                      <span class="font-serif text-sm text-ink dark:text-darkink block truncate">${escapeHtml(getNoteLabel(r.entry))}</span>
+                      <span class="text-[11px] text-muted dark:text-darkmuted">${formatDate(r.entry.createdAt)}${r.reason ? ' · ' + escapeHtml(r.reason) : ''}</span>
+                    </button>
+                    ${owner ? `<button type="button" data-connect-related="${escapeHtml(r.entry['id'])}" data-current-id="${eid}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">Link</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        el.connectionsPanel.innerHTML = sections.join('');
+      }
+
+      function setComposerImageUI(src, caption = '', isNew = false) {
+        state.composerImageSrc = src || '';
+        state.composerImageIsNew = Boolean(src && isNew);
+        el.edImageCaption.value = caption || '';
+        if (src) {
+          el.edImagePreview.src = resolveImageSrc(src);
+          el.edImagePreviewWrap.classList.remove('hidden');
+          el.removePostImageBtn.classList.remove('hidden');
+          el.edImageBtnLabel.textContent = 'Change photo';
+        } else {
+          el.edImagePreview.src = '';
+          el.edImagePreviewWrap.classList.add('hidden');
+          el.removePostImageBtn.classList.add('hidden');
+          el.edImageBtnLabel.textContent = 'Add a photo';
+        }
+      }
+
+      function openLightbox(entry) {
+        if (!entry || !entry.image) return;
+        el.lightboxImg.src = resolveImageSrc(entry.image);
+        el.lightboxImg.alt = entry.imageCaption || entry.title || 'Photo';
+        el.lightboxCaption.textContent = entry.imageCaption || entry.title || '';
+        el.lightboxModal.classList.remove('hidden');
+        el.lightboxModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeLightbox() {
+        el.lightboxModal.classList.add('hidden');
+        el.lightboxModal.classList.remove('flex');
+      }
+
+      function openComposer(entry = null, prefillBody = '', prefillCat = 'thought', prefillImage = '', prefillTitle = '') {
+        state.previewMode = false;
+        el.edPreview.classList.add('hidden');
+        el.edBody.classList.remove('hidden');
+        el.formatToolbar.classList.remove('hidden');
+        el.togglePreviewBtn.textContent = 'Preview';
+        composerAuto.close();
+
+        if (entry) {
+          el.composerHeading.textContent = 'Edit note';
+          el.savePostBtn.textContent = 'Save changes';
+          el.editPostId.value = entry['id'];
+          el.edCategory.value = entry.category || 'thought';
+          el.edPinned.checked = Boolean(entry.pinned);
+          el.edTitle.value = entry.title || '';
+          el.edBody.value = entry.body || '';
+          el.edSourceTitle.value = entry.sourceTitle || '';
+          el.edSourceUrl.value = entry.sourceUrl || '';
+          el.edTags.value = (entry.tags || []).join(', ');
+          setComposerImageUI(entry.image || '', entry.imageCaption || '', false);
+        } else {
+          el.composerHeading.textContent = prefillTitle ? `Sprout note: ${prefillTitle}` : 'New note';
+          el.savePostBtn.textContent = 'Publish note';
+          el.editPostId.value = '';
+          el.edCategory.value = prefillCat || 'thought';
+          el.edPinned.checked = false;
+          el.edTitle.value = prefillTitle || '';
+          el.edBody.value = prefillBody || '';
+          el.edSourceTitle.value = '';
+          el.edSourceUrl.value = '';
+          el.edTags.value = '';
+          setComposerImageUI(prefillImage || '', '', Boolean(prefillImage));
+        }
+
+        updateWordCount();
+        updateComposerRelated();
+        el.composerModal.classList.remove('hidden');
+        el.composerModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => {
+          if (el.edTitle.value) el.edBody.focus();
+          else el.edTitle.focus();
+        }, 40);
+      }
+
+      function closeComposer() {
+        composerAuto.close();
+        el.composerModal.classList.add('hidden');
+        el.composerModal.classList.remove('flex');
+      }
+
+      function updateWordCount() {
+        const words = el.edBody.value.trim().split(/\s+/).filter(Boolean).length;
+        el.wordCountIndicator.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      }
+
+      async function savePostFromComposer() {
+        const body = el.edBody.value.trim();
+        const title = el.edTitle.value.trim();
+        if (!body && !title && !state.composerImageSrc) {
+          showToast('Write a thought, add a title, or attach a photo');
+          return;
+        }
+
+        let finalImage = state.composerImageSrc || '';
+        const imageCaption = el.edImageCaption.value.trim();
+        const dataPrefix = '[invalid URL]' + 'image/';
+        if (finalImage && state.composerImageIsNew && finalImage.startsWith(dataPrefix)) {
+          el.savePostBtn.disabled = true;
+          el.savePostBtn.textContent = 'Uploading...';
+          finalImage = await uploadImageToGitHub(finalImage);
+          el.savePostBtn.disabled = false;
+          el.savePostBtn.textContent = el.editPostId.value ? 'Save changes' : 'Publish note';
+        }
+
+        const tags = Array.from(new Set(
+          el.edTags.value.split(',')['map'](t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean)
+        ));
+
+        const editId = el.editPostId.value;
+        if (editId) {
+          const idx = state.posts.findIndex(item => item['id'] === editId);
+          if (idx !== -1) {
+            state.posts[idx] = Object.assign({}, state.posts[idx], {
+              title,
+              category: el.edCategory.value,
+              body,
+              sourceTitle: el.edSourceTitle.value.trim(),
+              sourceUrl: el.edSourceUrl.value.trim(),
+              tags,
+              pinned: el.edPinned.checked,
+              image: finalImage,
+              imageCaption: finalImage ? imageCaption : '',
+              isExample: false,
+            });
+          }
+          showToast('Note updated');
+        } else {
+          const newEntry = {
+            id: 'post-' + Date['now']() + '-' + Math.random().toString(36).slice(2, 6),
+            title,
+            category: el.edCategory.value,
+            body,
+            sourceTitle: el.edSourceTitle.value.trim(),
+            sourceUrl: el.edSourceUrl.value.trim(),
+            tags,
+            pinned: el.edPinned.checked,
+            image: finalImage,
+            imageCaption: finalImage ? imageCaption : '',
+            isExample: false,
+            createdAt: new Date().toISOString(),
+          };
+          state.posts.unshift(newEntry);
+          showToast('Note published');
+        }
+
+        saveStorage(STORAGE_KEY_POSTS, state.posts);
+        closeComposer();
+        render();
+        syncToGitHub('Update garden notes');
+      }
+
+      function applyFormat(fmt) {
+        const ta = el.edBody;
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const selected = ta.value.slice(start, end);
+        let replacement = '';
+
+        if (fmt === 'bold') replacement = `**${selected || 'bold text'}**`;
+        else if (fmt === 'italic') replacement = `*${selected || 'italic text'}*`;
+        else if (fmt === 'quote') replacement = `\n> ${selected || 'Quoted passage'}\n`;
+        else if (fmt === 'list') replacement = `\n- ${selected || 'First point'}\n- `;
+        else if (fmt === 'link') replacement = `[${selected || 'link text'}](https://example.com)`;
+
+        ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = start + replacement.length;
+        ta.selectionEnd = start + replacement.length;
+        updateWordCount();
+      }
+
+      function openConfirm(title, message, actionLabel, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        el.confirmActionBtn.textContent = actionLabel;
+        state.pendingConfirmAction = onConfirm;
+        el.confirmModal.classList.remove('hidden');
+        el.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        state.pendingConfirmAction = null;
+        el.confirmModal.classList.add('hidden');
+        el.confirmModal.classList.remove('flex');
+      }
+
+      function requestDeletePost(noteId) {
+        openConfirm(
+          'Delete this note?',
+          'This removes the note from your digital garden. You cannot undo this action.',
+          'Delete',
+          () => {
+            state.posts = state.posts.filter(item => item['id'] !== noteId);
+            if (state.readingPostId === noteId) {
+              state.readingPostId = null;
+              state.navStack = [];
+            }
+            saveStorage(STORAGE_KEY_POSTS, state.posts);
+            render();
+            showToast('Note deleted');
+            syncToGitHub('Delete note');
+          }
+        );
+      }
+
+      function detectDefaultRepo() {
+        const cfg = state['gh'];
+        if (cfg && cfg.repo) return cfg.repo;
+        try {
+          const host = window.location.hostname || '';
+          if (host.endsWith('.github.io')) {
+            const owner = host.replace('.github.io', '');
+            const seg = (window.location.pathname || '').split('/').filter(Boolean)[0];
+            if (owner && seg) return owner + '/' + seg;
+            if (owner) return owner + '/' + owner + '.github.io';
+          }
+        } catch (err) {}
+        return 'vksgaur/vikas-gaur-corner';
+      }
+
+      function updateGhUI() {
+        const connected = isOwnerMode();
+        el.syncStatusDot.classList.toggle('hidden', !connected);
+        el.syncStatusDot.classList.toggle('inline-flex', connected);
+        el.ghBadge.textContent = connected ? 'Connected' : 'Not connected';
+        el.ghBadge.className = connected
+          ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium'
+          : 'text-[11px] px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-muted dark:text-darkmuted';
+        el.disconnectGhBtn.classList.toggle('hidden', !connected);
+      }
+
+      async function syncToGitHub(commitMsg) {
+        if (!isOwnerMode()) return false;
+        const cfg = state['gh'];
+        const repo = cfg.repo.trim();
+        const token = cfg.token.trim();
+        if (!repo.includes('/')) return false;
+        const apiUrl = 'https://api.github.com/repos/' + repo + '/contents/posts.json';
+        try {
+          let sha;
+          const getRes = await fetch(apiUrl, {
+            headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+          const payload = JSON.stringify({ site: state['site'], posts: state.posts, updatedAt: new Date().toISOString() }, null, 2);
+          const bytes = new TextEncoder().encode(payload);
+          let bin = '';
+          bytes.forEach(b => { bin += String.fromCharCode(b); });
+          const content = btoa(bin);
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: commitMsg || 'Update digital garden', content, sha })
+          });
+          if (putRes.ok) {
+            showToast('Saved live to GitHub');
+            return true;
+          } else {
+            showToast('GitHub sync failed — check repo & token');
+            return false;
+          }
+        } catch (err) {
+          showToast('Could not reach GitHub right now');
+          return false;
+        }
+      }
+
+      async function loadRemotePostsIfHosted() {
+        try {
+          if (!/^https?:$/i.test(window.location.protocol)) return;
+          const res = await fetch('./posts.json?t=' + Date['now']());
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && Array.isArray(data.posts)) {
+            state.posts = data.posts;
+            saveStorage(STORAGE_KEY_POSTS, state.posts);
+          }
+          if (data && data['site'] && typeof data['site'] === 'object') {
+            state['site'] = Object.assign({}, DEFAULT_SITE, data['site']);
+            saveStorage(STORAGE_KEY_SITE, state['site']);
+          }
+          render();
+        } catch (err) {}
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const linkEl = document.createElement('a');
+        linkEl.href = url;
+        linkEl['download'] = filename;
+        document.body.appendChild(linkEl);
+        linkEl['click']();
+        document.body.removeChild(linkEl);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportMarkdown() {
+        const siteCfg = state['site'];
+        const lines = [`# ${siteCfg.title}`, '', siteCfg['bio'], ''];
+        state.posts.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach(item => {
+          lines.push(`## ${item.title || formatDate(item.createdAt)}`);
+          lines.push(`_${(CATEGORY_META[item.category] || CATEGORY_META.thought).label} · ${formatDate(item.createdAt)}${(item.tags && item.tags.length) ? ' · ' + item.tags['map'](t => '#' + t).join(' ') : ''}_`);
+          lines.push('');
+          if (item.image) {
+            lines.push(`[${item.image}]`);
+            lines.push('');
+          }
+          lines.push(item.body || '');
+          if (item.sourceTitle || item.sourceUrl) {
+            lines.push('');
+            lines.push(`Source: ${item.sourceTitle || ''} ${item.sourceUrl || ''}`.trim());
+          }
+          lines.push('');
+          lines.push('');
+        });
+        downloadFile('vikas-gaur-garden.' + 'md', lines.join('\n'), 'text/markdown;charset=utf-8');
+        showToast('Downloaded Obsidian Markdown');
+      }
+
+      function exportJson() {
+        const payload = { site: state['site'], posts: state.posts, exportedAt: new Date().toISOString() };
+        downloadFile('vikas-gaur-garden-backup.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+        showToast('Downloaded JSON backup');
+      }
+
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        state.readingPostId = null;
+        state.navStack = [];
+        state.activeView = 'stream';
+        state.activeCategory = 'all';
+        state.activeTag = null;
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      el.viewStreamBtn.addEventListener('click', () => {
+        state.readingPostId = null;
+        state.navStack = [];
+        state.activeView = 'stream';
+        render();
+      });
+
+      el.viewGraphBtn.addEventListener('click', () => {
+        state.readingPostId = null;
+        state.navStack = [];
+        state.activeView = 'graph';
+        render();
+      });
+
+      document.getElementById('openGraphFromReaderBtn').addEventListener('click', () => {
+        state.readingPostId = null;
+        state.navStack = [];
+        state.activeView = 'graph';
+        render();
+      });
+
+      el.graphTagEdgesToggle.addEventListener('change', (evt) => {
+        state.graphShowTagEdges = evt['target'].checked;
+        if (state.activeView === 'graph') startGraphLoop();
+      });
+
+      document.getElementById('graphResetBtn').addEventListener('click', () => {
+        graphNodes = [];
+        startGraphLoop();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        saveStorage(STORAGE_KEY_THEME, next);
+        applyTheme(next);
+      });
+
+      el.newPostBtn.addEventListener('click', () => openComposer());
+
+      function clearQuickImage() {
+        state.quickImageDataUrl = '';
+        el.quickImagePreview.src = '';
+        el.quickImagePreviewWrap.classList.add('hidden');
+        el.quickImageInput.value = '';
+      }
+
+      el.quickNoteInput.addEventListener('input', updateQuickRelated);
+      document.getElementById('quickInsertLinkBtn').addEventListener('click', () => quickAuto.triggerNow());
+
+      el.quickRelatedList.addEventListener('click', (evt) => {
+        const btn = evt['target'].closest('[data-quick-link]');
+        if (!btn) return;
+        insertWikiLinkAtCursor(el.quickNoteInput, btn.dataset.quickLink);
+        updateQuickRelated();
+      });
+
+      el.quickImageInput.addEventListener('change', async (evt) => {
+        const file = evt['target'].files && evt['target'].files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          state.quickImageDataUrl = dataUrl;
+          el.quickImagePreview.src = dataUrl;
+          el.quickImagePreviewWrap.classList.remove('hidden');
+        } catch (err) {
+          showToast('Could not load that image');
+        }
+      });
+
+      el.removeQuickImageBtn.addEventListener('click', clearQuickImage);
+
+      document.getElementById('expandComposerBtn').addEventListener('click', () => {
+        const draft = el.quickNoteInput.value;
+        const cat = el.quickCategorySelect.value;
+        const img = state.quickImageDataUrl;
+        el.quickNoteInput.value = '';
+        clearQuickImage();
+        updateQuickRelated();
+        openComposer(null, draft, cat, img);
+      });
+
+      document.getElementById('quickPostBtn').addEventListener('click', async () => {
+        const body = el.quickNoteInput.value.trim();
+        if (!body && !state.quickImageDataUrl) {
+          showToast('Type a quick note or attach a photo first');
+          el.quickNoteInput.focus();
+          return;
+        }
+        const btn = document.getElementById('quickPostBtn');
+        let finalImage = '';
+        if (state.quickImageDataUrl) {
+          btn.disabled = true;
+          btn.textContent = 'Uploading...';
+          finalImage = await uploadImageToGitHub(state.quickImageDataUrl);
+          btn.disabled = false;
+          btn.textContent = 'Post note';
+        }
+        const newEntry = {
+          id: 'post-' + Date['now']() + '-' + Math.random().toString(36).slice(2, 6),
+          title: '',
+          category: el.quickCategorySelect.value,
+          body,
+          sourceTitle: '',
+          sourceUrl: '',
+          tags: [],
+          pinned: false,
+          image: finalImage,
+          imageCaption: '',
+          isExample: false,
+          createdAt: new Date().toISOString(),
+        };
+        state.posts.unshift(newEntry);
+        saveStorage(STORAGE_KEY_POSTS, state.posts);
+        syncToGitHub('Add quick note');
+        el.quickNoteInput.value = '';
+        clearQuickImage();
+        updateQuickRelated();
+        state.activeCategory = 'all';
+        state.activeTag = null;
+        render();
+        showToast('Note posted');
+      });
+
+      el.quickNoteInput.addEventListener('keydown', (evt) => {
+        if ((evt.metaKey || evt.ctrlKey) && evt.key === 'Enter') {
+          document.getElementById('quickPostBtn')['click']();
+        }
+      });
+
+      document.getElementById('categoryTabs').addEventListener('click', (evt) => {
+        const btn = evt['target'].closest('.cat-tab');
+        if (!btn) return;
+        state.activeCategory = btn.dataset['cat'];
+        render();
+      });
+
+      el.tagFilterRow.addEventListener('click', (evt) => {
+        if (evt['target']['id'] === 'clearTagBtn') {
+          state.activeTag = null;
+          render();
+          return;
+        }
+        const btn = evt['target'].closest('.tag-pill');
+        if (!btn) return;
+        const tag = btn.dataset.tag;
+        state.activeTag = state.activeTag === tag ? null : tag;
+        render();
+      });
+
+      el.searchInput.addEventListener('input', (evt) => {
+        state.searchQuery = evt['target'].value;
+        render();
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.activeCategory = 'all';
+        state.activeTag = null;
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        render();
+      });
+
+      el.feedSection.addEventListener('click', (evt) => {
+        const wikiBtn = evt['target'].closest('[data-wikilink]');
+        if (wikiBtn) {
+          handleWikiLinkClick(wikiBtn.dataset.wikilink);
+          return;
+        }
+        const tagBtn = evt['target'].closest('[data-card-tag]');
+        if (tagBtn) {
+          state.activeTag = tagBtn.dataset.cardTag;
+          render();
+          return;
+        }
+        const actionBtn = evt['target'].closest('[data-action]');
+        if (!actionBtn) return;
+        const noteId = actionBtn.dataset['id'];
+        const action = actionBtn.dataset.action;
+        const entry = state.posts.find(item => item['id'] === noteId);
+        if (!entry) return;
+
+        if (action === 'read') openNoteById(noteId, false);
+        else if (action === 'edit') openComposer(entry);
+        else if (action === 'delete') requestDeletePost(noteId);
+        else if (action === 'zoom') openLightbox(entry);
+      });
+
+      document.getElementById('backToFeedBtn').addEventListener('click', () => {
+        if (state.navStack.length > 0) {
+          state.readingPostId = state.navStack.pop();
+        } else {
+          state.readingPostId = null;
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      el.readerContent.addEventListener('click', (evt) => {
+        const wikiBtn = evt['target'].closest('[data-wikilink]');
+        if (wikiBtn) {
+          handleWikiLinkClick(wikiBtn.dataset.wikilink);
+          return;
+        }
+        const rTag = evt['target'].closest('[data-reader-tag]');
+        if (rTag) {
+          state.readingPostId = null;
+          state.navStack = [];
+          state.activeView = 'stream';
+          state.activeTag = rTag.dataset.readerTag;
+          render();
+          return;
+        }
+        const btn = evt['target'].closest('[data-reader-action]');
+        if (!btn) return;
+        const entry = state.posts.find(item => item['id'] === btn.dataset['id']);
+        if (!entry) return;
+        const act = btn.dataset.readerAction;
+        if (act === 'edit') openComposer(entry);
+        else if (act === 'delete') requestDeletePost(entry['id']);
+        else if (act === 'zoom') openLightbox(entry);
+        else if (act === 'copy') {
+          const mdText = (entry.title ? `# ${entry.title}\n\n` : '') + entry.body;
+          copyText(mdText);
+        }
+      });
+
+      el.connectionsPanel.addEventListener('click', (evt) => {
+        const connectBtn = evt['target'].closest('[data-connect-related]');
+        if (connectBtn) {
+          const destId = connectBtn.dataset.connectRelated;
+          const currentId = connectBtn.dataset.currentId;
+          const destEntry = state.posts.find(item => item['id'] === destId);
+          const currentEntry = state.posts.find(item => item['id'] === currentId);
+          if (destEntry && currentEntry) {
+            const linkText = `[[${getNoteLabel(destEntry)}]]`;
+            currentEntry.body = (currentEntry.body || '').trim() + `\n\nRelated: ${linkText}`;
+            saveStorage(STORAGE_KEY_POSTS, state.posts);
+            render();
+            showToast(`Connected to "${getNoteLabel(destEntry)}"`);
+            syncToGitHub('Connect related note');
+          }
+          return;
+        }
+        const openBtn = evt['target'].closest('[data-open-note]');
+        if (openBtn) {
+          openNoteById(openBtn.dataset.openNote, true);
+          return;
+        }
+        const wikiBtn = evt['target'].closest('[data-wikilink]');
+        if (wikiBtn) {
+          handleWikiLinkClick(wikiBtn.dataset.wikilink);
+        }
+      });
+
+      document.getElementById('closeComposerBtn').addEventListener('click', closeComposer);
+      document.getElementById('cancelComposerBtn').addEventListener('click', closeComposer);
+      el.savePostBtn.addEventListener('click', savePostFromComposer);
+
+      el.edBody.addEventListener('input', () => {
+        updateWordCount();
+        updateComposerRelated();
+      });
+      el.edTitle.addEventListener('input', updateComposerRelated);
+      el.edTags.addEventListener('input', updateComposerRelated);
+
+      document.getElementById('composerInsertWikiBtn').addEventListener('click', () => composerAuto.triggerNow());
+
+      el.composerRelatedList.addEventListener('click', (evt) => {
+        const btn = evt['target'].closest('[data-comp-link]');
+        if (!btn) return;
+        insertWikiLinkAtCursor(el.edBody, btn.dataset.compLink);
+        updateComposerRelated();
+      });
+
+      el.edImageInput.addEventListener('change', async (evt) => {
+        const file = evt['target'].files && evt['target'].files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          setComposerImageUI(dataUrl, el.edImageCaption.value, true);
+        } catch (err) {
+          showToast('Could not load that image');
+        }
+        evt['target'].value = '';
+      });
+
+      el.removePostImageBtn.addEventListener('click', () => setComposerImageUI('', '', false));
+
+      el.formatToolbar.addEventListener('click', (evt) => {
+        const btn = evt['target'].closest('.fmt-btn');
+        if (!btn) return;
+        applyFormat(btn.dataset.fmt);
+      });
+
+      el.togglePreviewBtn.addEventListener('click', () => {
+        state.previewMode = !state.previewMode;
+        if (state.previewMode) {
+          composerAuto.close();
+          el.edPreview.innerHTML = renderMarkdown(el.edBody.value) || '<p class="text-stone-400">Nothing to preview yet.</p>';
+          el.edPreview.classList.remove('hidden');
+          el.edBody.classList.add('hidden');
+          el.formatToolbar.classList.add('hidden');
+          el.togglePreviewBtn.textContent = 'Edit';
+        } else {
+          el.edPreview.classList.add('hidden');
+          el.edBody.classList.remove('hidden');
+          el.formatToolbar.classList.remove('hidden');
+          el.togglePreviewBtn.textContent = 'Preview';
+        }
+      });
+
+      function openSettings() {
+        const siteCfg = state['site'];
+        el.settingTitle.value = siteCfg.title;
+        el.settingAuthor.value = siteCfg['author'];
+        el.settingBio.value = siteCfg['bio'];
+        el.settingsModal.classList.remove('hidden');
+        el.settingsModal.classList.add('flex');
+      }
+
+      function closeSettings() {
+        el.settingsModal.classList.add('hidden');
+        el.settingsModal.classList.remove('flex');
+      }
+
+      el.openSettingsBtn.addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state['site'] = {
+          title: el.settingTitle.value.trim() || "Vikas Gaur's Corner",
+          author: el.settingAuthor.value.trim(),
+          bio: el.settingBio.value.trim() || DEFAULT_SITE['bio'],
+        };
+        saveStorage(STORAGE_KEY_SITE, state['site']);
+        closeSettings();
+        render();
+        showToast('Site details updated');
+        syncToGitHub('Update site details');
+      });
+
+      function openPublish() {
+        const cfg = state['gh'];
+        el.ghRepoInput.value = detectDefaultRepo();
+        el.ghTokenInput.value = (cfg && cfg.token) || '';
+        updateGhUI();
+        el.publishModal.classList.remove('hidden');
+        el.publishModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closePublish() {
+        el.publishModal.classList.add('hidden');
+        el.publishModal.classList.remove('flex');
+      }
+
+      el.openPublishBtn.addEventListener('click', openPublish);
+      el.footerExportBtn.addEventListener('click', openPublish);
+      el.ownerUnlockBtn.addEventListener('click', openPublish);
+      document.getElementById('closePublishBtn').addEventListener('click', closePublish);
+      document.getElementById('exportMarkdownBtn').addEventListener('click', exportMarkdown);
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+
+      document.getElementById('saveGhSyncBtn').addEventListener('click', async () => {
+        const repo = el.ghRepoInput.value.trim();
+        const token = el.ghTokenInput.value.trim();
+        if (!repo || !repo.includes('/') || !token) {
+          showToast('Enter both owner/repo and your GitHub token');
+          return;
+        }
+        state['gh'] = { repo, token };
+        saveStorage(STORAGE_KEY_GH, state['gh']);
+        updateGhUI();
+        render();
+        const ok = await syncToGitHub("Connect Vikas Gaur's Corner");
+        if (ok) closePublish();
+      });
+
+      el.disconnectGhBtn.addEventListener('click', () => {
+        state['gh'] = { repo: '', token: '' };
+        saveStorage(STORAGE_KEY_GH, state['gh']);
+        el.ghTokenInput.value = '';
+        updateGhUI();
+        render();
+        showToast('Locked — switched to reader mode');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (evt) => {
+        const file = evt['target'].files && evt['target'].files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (Array.isArray(data.posts)) {
+              state.posts = data.posts;
+              saveStorage(STORAGE_KEY_POSTS, state.posts);
+            }
+            if (data['site'] && typeof data['site'] === 'object') {
+              state['site'] = Object.assign({}, DEFAULT_SITE, data['site']);
+              saveStorage(STORAGE_KEY_SITE, state['site']);
+            }
+            closePublish();
+            render();
+            showToast('Backup restored');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+        evt['target'].value = '';
+      });
+
+      el.footerClearExamplesBtn.addEventListener('click', () => {
+        openConfirm(
+          'Clear starter notes?',
+          'This removes only the sample entries so you can start with a clean slate.',
+          'Clear starters',
+          () => {
+            state.posts = state.posts.filter(item => !item.isExample);
+            saveStorage(STORAGE_KEY_POSTS, state.posts);
+            render();
+            showToast('Starter notes removed');
+            syncToGitHub('Clear starter notes');
+          }
+        );
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      el.confirmActionBtn.addEventListener('click', () => {
+        if (typeof state.pendingConfirmAction === 'function') state.pendingConfirmAction();
+        closeConfirm();
+      });
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+
+      [el.composerModal, el.settingsModal, el.publishModal, el.confirmModal, el.lightboxModal].forEach(modal => {
+        modal.addEventListener('click', (evt) => {
+          if (evt['target'] === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Escape') {
+          closeComposer();
+          closeSettings();
+          closePublish();
+          closeConfirm();
+          closeLightbox();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeView === 'graph' && !state.readingPostId) drawGraphFrame();
+      });
+
+      initTheme();
+      updateGhUI();
+      render();
+      loadRemotePostsIfHosted();
+    })();
+  </script>
+</body>
+</html>
