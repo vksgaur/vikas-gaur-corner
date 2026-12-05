@@ -84,7 +84,10 @@
       "body": "I am reading Jane Eyre right now. It's very good. It's written in a fluid manner. Prose is very good.\n\nFirst ten chapters are very good. They are written from a child's perspective. Normally we have seen in the books that children are often portrayed as very divine or very innocent, but the kind of voice this book gives to the kid, to the younger Jane Eyre, it's really genuine and really good.",
       "sourceTitle": "",
       "sourceUrl": "",
-      "tags": [],
+      "tags": [
+        "jane eyre",
+        "charlotte brontë"
+      ],
       "pinned": false,
       "isExample": false,
       "createdAt": "2026-12-01T06:55:00.795Z",
@@ -106,5 +109,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-05T14:57:37.863Z"
+  "updatedAt": "2026-12-05T15:06:51.162Z"
 }
