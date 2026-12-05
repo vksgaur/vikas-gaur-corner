@@ -375,7 +375,8 @@
 
         <div>
           <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated)</label>
-          <input id="postTags" type="text" placeholder="books, philosophy, reflection, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          <input id="postTags" type="text" autocomplete="off" spellcheck="false" placeholder="books, philosophy, reflection, habits" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tagSuggestMenu" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          <div id="tagSuggestMenu" role="listbox" class="hidden mt-1.5 rounded-xl bg-paper dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-lg overflow-hidden max-h-56 overflow-y-auto"></div>
         </div>
       </form>
 
@@ -1160,6 +1161,193 @@
           }
         };
       }
+
+      // ---------- Tag suggestions ----------
+      // Folds case, accents and punctuation so "Bronte", "brontë" and "BRONTË" all compare equal.
+      function foldTag(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .toLowerCase()
+          .replace(/^#+/, '')
+          .replace(/[^a-z0-9ऀ-ॿ]+/g, '');
+      }
+
+      function editDistance(a, b, maxDist) {
+        if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
+        // Optimal string alignment distance: insert, delete, replace, or swap two neighbouring letters
+        let prevPrev = null;
+        let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+          const cur = [i];
+          let rowMin = i;
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+            if (prevPrev && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+              cur[j] = Math.min(cur[j], prevPrev[j - 2] + 1);
+            }
+            if (cur[j] < rowMin) rowMin = cur[j];
+          }
+          if (rowMin > maxDist) return maxDist + 1;
+          prevPrev = prev;
+          prev = cur;
+        }
+        return prev[b.length];
+      }
+
+      // Score how well an existing tag matches what is being typed. Higher is better; 0 means no match.
+      function scoreTagMatch(query, tag) {
+        const q = foldTag(query);
+        if (!q) return 0;
+        const whole = foldTag(tag);
+        const words = String(tag).split(/[\s\-_/]+/)['map'](foldTag).filter(Boolean);
+        if (whole === q) return 100;
+        if (whole.startsWith(q)) return 80;
+        if (words.some(w => w.startsWith(q))) return 70;
+        if (q.length >= 3 && whole.includes(q)) return 55;
+        // Typos: compare with the start of the tag (and of each word) at the same length
+        if (q.length >= 4) {
+          const allowed = q.length >= 7 ? 2 : 1;
+          const candidates = [whole].concat(words);
+          for (const c of candidates) {
+            const d = Math.min(
+              editDistance(q, c.slice(0, q.length), allowed),
+              editDistance(q, c, allowed)
+            );
+            if (d <= allowed) return 40 - d * 10;
+          }
+        }
+        return 0;
+      }
+
+      function findCanonicalTag(typed) {
+        const f = foldTag(typed);
+        if (!f) return null;
+        const match = getAllTags().find(([t]) => foldTag(t) === f);
+        return match ? match[0] : null;
+      }
+
+      function createTagAutocomplete(input, menuEl) {
+        let matches = [];
+        let activeIndex = 0;
+
+        function currentToken() {
+          const pos = input.selectionStart != null ? input.selectionStart : input.value.length;
+          const before = input.value.slice(0, pos);
+          const start = before.lastIndexOf(',') + 1;
+          let end = input.value.indexOf(',', pos);
+          if (end === -1) end = input.value.length;
+          return { start, end, text: input.value.slice(start, end).trim() };
+        }
+
+        function otherTags(token) {
+          const rest = input.value.slice(0, token.start) + input.value.slice(token.end);
+          return new Set(rest.split(',')['map'](foldTag).filter(Boolean));
+        }
+
+        function close() {
+          menuEl.classList.add('hidden');
+          menuEl.innerHTML = '';
+          matches = [];
+          activeIndex = 0;
+          input.setAttribute('aria-expanded', 'false');
+        }
+
+        function render(token) {
+          if (matches.length === 0) { close(); return; }
+          const typedFold = foldTag(token.text);
+          const exact = matches.some(m => foldTag(m.tag) === typedFold);
+          const heading = exact
+            ? 'Existing tag'
+            : 'Similar tags you already use';
+          menuEl.innerHTML =
+            `<div class="px-3 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-muted dark:text-darkmuted">${heading}</div>` +
+            matches['map']((m, i) => {
+              const activeCls = i === activeIndex ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
+              return `<button type="button" role="option" aria-selected="${i === activeIndex}" data-tag-opt="${i}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors ${activeCls}">
+                <span class="font-medium text-ink dark:text-darkink truncate">#${escapeHtml(m.tag)}</span>
+                <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">${m.count} ${m.count === 1 ? 'note' : 'notes'}</span>
+              </button>`;
+            }).join('') +
+            `<div class="px-3 py-1.5 text-[10px] text-muted dark:text-darkmuted border-t border-stone-100 dark:border-stone-800">↑ ↓ to choose · Enter or Tab to use · Esc to keep what you typed</div>`;
+          menuEl.classList.remove('hidden');
+          input.setAttribute('aria-expanded', 'true');
+          const activeBtn = menuEl.querySelector(`[data-tag-opt="${activeIndex}"]`);
+          if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+        }
+
+        function update() {
+          const token = currentToken();
+          if (!token.text) { close(); return; }
+          const used = otherTags(token);
+          matches = getAllTags()
+            .filter(([t]) => !used.has(foldTag(t)))
+            ['map'](([tag, count]) => ({ tag, count, score: scoreTagMatch(token.text, tag) }))
+            .filter(m => m.score > 0)
+            .sort((a, b) => b.score - a.score || b.count - a.count || a.tag.localeCompare(b.tag))
+            .slice(0, 6);
+          // Hide the menu when the only match is exactly what is already typed
+          if (matches.length === 1 && matches[0].tag === token.text.toLowerCase().replace(/^#/, '')) {
+            close();
+            return;
+          }
+          activeIndex = 0;
+          render(token);
+        }
+
+        function choose(i) {
+          const m = matches[i];
+          if (!m) return;
+          const token = currentToken();
+          const before = input.value.slice(0, token.start);
+          const after = input.value.slice(token.end);
+          const lead = before.length ? ' ' : '';
+          const tail = after.trim().length ? after : ', ';
+          input.value = before + lead + m.tag + tail;
+          const caret = (before + lead + m.tag).length + (tail === ', ' ? 2 : 0);
+          input.focus();
+          input.setSelectionRange(caret, caret);
+          close();
+          input.dispatchEvent(new Event('input'));
+          close();
+        }
+
+        input.addEventListener('input', update);
+        input.addEventListener('focus', update);
+        input.addEventListener('click', update);
+        input.addEventListener('blur', () => setTimeout(close, 120));
+        input.addEventListener('keydown', (evt) => {
+          if (menuEl.classList.contains('hidden') || matches.length === 0) return;
+          if (evt.key === 'ArrowDown') {
+            evt.preventDefault();
+            activeIndex = (activeIndex + 1) % matches.length;
+            render(currentToken());
+          } else if (evt.key === 'ArrowUp') {
+            evt.preventDefault();
+            activeIndex = (activeIndex - 1 + matches.length) % matches.length;
+            render(currentToken());
+          } else if (evt.key === 'Enter' || evt.key === 'Tab') {
+            evt.preventDefault();
+            choose(activeIndex);
+          } else if (evt.key === 'Escape') {
+            // Close only the suggestions, not the whole editor
+            evt.preventDefault();
+            evt.stopPropagation();
+            close();
+          }
+        });
+
+        menuEl.addEventListener('mousedown', (evt) => {
+          evt.preventDefault();
+          const btn = evt['target'].closest('[data-tag-opt]');
+          if (btn) choose(Number(btn.dataset.tagOpt));
+        });
+
+        return { close };
+      }
+
+      const tagAuto = createTagAutocomplete(el.edTags, document.getElementById('tagSuggestMenu'));
 
       const quickAuto = createWikiAutocomplete(el.quickNoteInput, el.quickLinkMenu, () => null);
       const composerAuto = createWikiAutocomplete(el.edBody, el.composerLinkMenu, () => el.editPostId.value || null);
@@ -1946,8 +2134,12 @@
           el.savePostBtn.textContent = el.editPostId.value ? 'Save changes' : 'Publish note';
         }
 
+        // Reuse the existing spelling when a typed tag only differs by case or accents (bronte → brontë)
         const tags = Array.from(new Set(
-          el.edTags.value.split(',')['map'](t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean)
+          el.edTags.value.split(',')
+            ['map'](t => t.trim().toLowerCase().replace(/^#/, '').trim())
+            .filter(Boolean)
+            ['map'](t => findCanonicalTag(t) || t)
         ));
 
         const editId = el.editPostId.value;
