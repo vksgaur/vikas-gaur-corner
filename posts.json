@@ -6,6 +6,20 @@
   },
   "posts": [
     {
+      "id": "post-1796545651747-vojf",
+      "title": "Psychological Reactance",
+      "category": "thought",
+      "body": "Humans have an involuntary, visceral backlash the moment we sense someone is trying to manipulate our choices.",
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "tags": [],
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "isExample": false,
+      "createdAt": "2026-12-06T08:27:31.747Z"
+    },
+    {
       "id": "post-1796453461152-vqa8",
       "title": "The 2,500-Mile Wall of Thorns: How British India Tried to Police a Tax with Botany",
       "category": "thought",
@@ -109,5 +123,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-05T15:06:51.162Z"
+  "updatedAt": "2026-12-06T08:27:32.472Z"
 }
