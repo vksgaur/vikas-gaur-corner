@@ -12,7 +12,9 @@
       "body": "Some Thoughts\n1. There should be a place where you go daily, where people recognise you, where you feel at home, where you feel comfortable. There should be a place, be it:\n- a coffee shop\n- a nearby restaurant\n- a cafe\n- a haircut salon\n- a bookstore\n- a library\n\nIt can be anything, but there should be a place where you go frequently and where people know you. It makes you comfortable and it makes you happy.",
       "sourceTitle": "",
       "sourceUrl": "",
-      "tags": [],
+      "tags": [
+        "thought"
+      ],
       "pinned": false,
       "image": "",
       "imageCaption": "",
@@ -155,5 +157,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-07T03:44:50.368Z"
+  "updatedAt": "2026-12-07T03:45:09.448Z"
 }
