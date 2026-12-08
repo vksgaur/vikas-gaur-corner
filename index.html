@@ -4,11 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vikas Gaur's Corner — Digital Garden &amp; Thought Log</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -42,6 +37,8 @@
     }
     .prose-body p { margin-bottom: 0.9rem; line-height: 1.78; }
     .prose-body p:last-child { margin-bottom: 0; }
+    .prose-body h2 { font-size: 1.28rem; font-weight: 600; margin: 1.25rem 0 0.55rem; line-height: 1.35; }
+    .prose-body h3 { font-size: 1.1rem; font-weight: 600; margin: 1.05rem 0 0.45rem; line-height: 1.4; }
     .prose-body blockquote {
       border-left: 2.5px solid #A65D37;
       padding-left: 1rem;
@@ -50,7 +47,16 @@
       opacity: 0.88;
     }
     .prose-body ul { list-style-type: disc; padding-left: 1.35rem; margin: 0.75rem 0; }
+    .prose-body ol { list-style-type: decimal; padding-left: 1.35rem; margin: 0.75rem 0; }
     .prose-body li { margin-bottom: 0.35rem; line-height: 1.65; }
+    .prose-body hr { border: 0; border-top: 1px solid rgba(128,128,128,0.22); margin: 1.25rem 0; }
+    .prose-body mark {
+      background: rgba(245, 196, 81, 0.38);
+      color: inherit;
+      padding: 0.05rem 0.25rem;
+      border-radius: 0.25rem;
+    }
+    .dark .prose-body mark { background: rgba(217, 155, 48, 0.28); }
     .prose-body a { color: #A65D37; text-decoration: underline; text-underline-offset: 3px; }
     .dark .prose-body a { color: #D98A5F; }
     .prose-body code {
@@ -188,7 +194,7 @@
               <input id="quickImageInput" type="file" accept="image/*" class="hidden" />
             </label>
             <button id="expandComposerBtn" type="button" class="text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
-              + Title &amp; tags
+              + Full editor
             </button>
           </div>
           <button id="quickPostBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all">
@@ -292,13 +298,22 @@
     </div>
   </footer>
 
-  <div id="composerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-xs">
-    <div class="bg-paper dark:bg-darkcard w-full max-w-2xl max-h-[92vh] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
-        <h2 id="composerHeading" class="text-sm font-semibold">New note</h2>
-        <div class="flex items-center gap-2">
-          <button id="togglePreviewBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium text-muted dark:text-darkmuted hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors">
-            Preview
+  <!-- Upgraded Distraction-Free Composer Modal -->
+  <div id="composerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/50 backdrop-blur-xs">
+    <div id="composerDialog" class="bg-paper dark:bg-darkcard w-full max-w-3xl max-h-[94vh] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
+      <div class="px-5 py-3 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="composerHeading" class="text-sm font-semibold truncate">New note</h2>
+          <span id="draftSavedBadge" class="hidden text-[11px] text-emerald-700 dark:text-emerald-400">Draft saved</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center p-0.5 rounded-lg bg-stone-200/70 dark:bg-stone-800 text-[11px] font-medium">
+            <button id="modeEditBtn" type="button" class="px-2 py-1 rounded-md transition-colors">Write</button>
+            <button id="modeSplitBtn" type="button" class="hidden sm:inline-block px-2 py-1 rounded-md transition-colors">Split</button>
+            <button id="modePreviewBtn" type="button" class="px-2 py-1 rounded-md transition-colors">Preview</button>
+          </div>
+          <button id="expandModalBtn" type="button" title="Toggle focus width" class="hidden sm:inline-flex p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors" aria-label="Expand editor">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           </button>
           <button id="closeComposerBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors" aria-label="Close editor">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -306,7 +321,7 @@
         </div>
       </div>
 
-      <form id="composerForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+      <form id="composerForm" class="p-5 overflow-y-auto space-y-3.5 flex-1">
         <input type="hidden" id="editPostId" value="" />
 
         <div class="flex flex-wrap items-center gap-2">
@@ -324,25 +339,33 @@
 
         <input id="postTitle" type="text" placeholder="Note title (makes linking with [[Title]] effortless)" class="w-full bg-transparent font-serif text-xl sm:text-2xl text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none" />
 
-        <div id="formatToolbar" class="flex items-center gap-1 py-1 border-y border-stone-200/70 dark:border-stone-800 flex-wrap">
-          <button type="button" data-fmt="bold" title="Bold" class="fmt-btn px-2 py-1 rounded text-xs font-bold text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">B</button>
-          <button type="button" data-fmt="italic" title="Italic" class="fmt-btn px-2 py-1 rounded text-xs italic font-serif text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">I</button>
+        <!-- Enhanced Formatting Toolbar (mousedown preventDefault preserves cursor & selection!) -->
+        <div id="formatToolbar" class="flex items-center gap-0.5 py-1.5 border-y border-stone-200/70 dark:border-stone-800 flex-wrap">
+          <button type="button" data-fmt="bold" title="Bold (Cmd/Ctrl+B)" class="fmt-btn px-2 py-1 rounded text-xs font-bold text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">B</button>
+          <button type="button" data-fmt="italic" title="Italic (Cmd/Ctrl+I)" class="fmt-btn px-2 py-1 rounded text-xs italic font-serif text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">I</button>
+          <button type="button" data-fmt="highlight" title="Highlight (==text==)" class="fmt-btn px-2 py-1 rounded text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-950/50">Highlight</button>
+          <button type="button" data-fmt="h2" title="Section Heading" class="fmt-btn px-2 py-1 rounded text-xs font-semibold text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">H2</button>
+          <span class="w-px h-4 bg-stone-200 dark:bg-stone-700 mx-1"></span>
           <button type="button" data-fmt="quote" title="Quote" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&ldquo;Quote&rdquo;</button>
           <button type="button" data-fmt="list" title="Bullet list" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&bull; List</button>
-          <button type="button" data-fmt="link" title="External web link" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">Web Link</button>
-          <button type="button" id="composerInsertWikiBtn" title="Link another note with [[" class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
+          <button type="button" data-fmt="numlist" title="Numbered list" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">1. List</button>
+          <button type="button" data-fmt="link" title="Web Link (Cmd/Ctrl+K)" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">Link</button>
+          <button type="button" data-fmt="divider" title="Section divider" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&mdash;</button>
+          <button type="button" id="composerInsertWikiBtn" title="Link another note with [[" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
             <i data-lucide="link-2" class="w-3 h-3"></i>
             <span>[[ Link note</span>
           </button>
-          <span class="ml-auto text-[11px] text-stone-400 hidden sm:inline">Type [[ to link</span>
         </div>
 
-        <div class="relative">
-          <textarea id="postBody" rows="8" placeholder="Write what you're thinking or feeling... Type [[ anytime to connect to an older note." class="w-full bg-transparent text-sm sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none resize-y min-h-[160px]"></textarea>
-          <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden max-h-52 overflow-y-auto z-30"></div>
-        </div>
+        <!-- Writing + Live Preview Container -->
+        <div id="editorGrid" class="grid grid-cols-1 gap-4">
+          <div id="editorWriteWrap" class="relative">
+            <textarea id="postBody" rows="10" placeholder="Write freely... Select any text and press Cmd/Ctrl+B to bold, or type [[ to link an older thought." class="w-full bg-white/70 dark:bg-darkbg/70 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3.5 text-[15px] sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none focus:border-accent/60 resize-y min-h-[220px]"></textarea>
+            <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden max-h-52 overflow-y-auto z-30"></div>
+          </div>
 
-        <div id="postPreview" class="hidden min-h-[160px] p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 prose-body font-serif text-base"></div>
+          <div id="postPreview" class="hidden min-h-[220px] max-h-[420px] overflow-y-auto p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 prose-body font-serif text-base"></div>
+        </div>
 
         <div id="composerRelatedBox" class="hidden p-3.5 rounded-xl bg-white/80 dark:bg-darkbg/80 border border-stone-200/80 dark:border-stone-800">
           <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted dark:text-darkmuted mb-2">
@@ -380,8 +403,7 @@
 
         <div>
           <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated)</label>
-          <input id="postTags" type="text" autocomplete="off" spellcheck="false" placeholder="books, philosophy, reflection, habits" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tagSuggestMenu" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
-          <div id="tagSuggestMenu" role="listbox" class="hidden mt-1.5 rounded-xl bg-paper dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-lg overflow-hidden max-h-56 overflow-y-auto"></div>
+          <input id="postTags" type="text" placeholder="books, philosophy, reflection, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
         </div>
       </form>
 
@@ -530,6 +552,7 @@
       const STORAGE_KEY_SITE = 'commonplace_site_v1';
       const STORAGE_KEY_THEME = 'commonplace_theme_v1';
       const STORAGE_KEY_GH = 'commonplace_gh_v1';
+      const STORAGE_KEY_DRAFT = 'commonplace_draft_v1';
 
       const CATEGORY_META = {
         thought: { label: 'Thought', color: '#D97706', badge: 'bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300' },
@@ -609,6 +632,12 @@
         } catch (err) {}
       }
 
+      function removeStorage(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (err) {}
+      }
+
       let state = {
         site: Object.assign({}, DEFAULT_SITE, loadStorage(STORAGE_KEY_SITE, {})),
         posts: loadStorage(STORAGE_KEY_POSTS, null) || STARTER_POSTS.slice(),
@@ -618,7 +647,8 @@
         activeView: 'stream',
         readingPostId: null,
         navStack: [],
-        previewMode: false,
+        editorMode: 'write', // 'write' | 'split' | 'preview'
+        editorExpanded: false,
         pendingConfirmAction: null,
         gh: loadStorage(STORAGE_KEY_GH, { repo: '', token: '' }),
         quickImageDataUrl: '',
@@ -673,7 +703,15 @@
         quickImagePreview: document.getElementById('quickImagePreview'),
         removeQuickImageBtn: document.getElementById('removeQuickImageBtn'),
         composerModal: document.getElementById('composerModal'),
+        composerDialog: document.getElementById('composerDialog'),
         composerHeading: document.getElementById('composerHeading'),
+        draftSavedBadge: document.getElementById('draftSavedBadge'),
+        modeEditBtn: document.getElementById('modeEditBtn'),
+        modeSplitBtn: document.getElementById('modeSplitBtn'),
+        modePreviewBtn: document.getElementById('modePreviewBtn'),
+        expandModalBtn: document.getElementById('expandModalBtn'),
+        editorGrid: document.getElementById('editorGrid'),
+        editorWriteWrap: document.getElementById('editorWriteWrap'),
         editPostId: document.getElementById('editPostId'),
         edCategory: document.getElementById('postCategory'),
         edPinned: document.getElementById('postPinned'),
@@ -684,7 +722,6 @@
         composerRelatedList: document.getElementById('composerRelatedList'),
         edPreview: document.getElementById('postPreview'),
         formatToolbar: document.getElementById('formatToolbar'),
-        togglePreviewBtn: document.getElementById('togglePreviewBtn'),
         edImageInput: document.getElementById('postImageInput'),
         edImageBtnLabel: document.getElementById('postImageBtnLabel'),
         edImagePreviewWrap: document.getElementById('postImagePreviewWrap'),
@@ -759,7 +796,7 @@
       function getNoteLabel(entry) {
         if (!entry) return '';
         if (entry.title && entry.title.trim()) return entry.title.trim();
-        const plain = (entry.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/[*_`>#-]/g, '').trim();
+        const plain = (entry.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/[*_`>#=-]/g, '').trim();
         if (!plain) return 'Untitled note';
         const firstLine = plain.split('\n')[0].trim();
         return firstLine.length > 48 ? firstLine.slice(0, 48).trim() + '…' : firstLine;
@@ -882,13 +919,22 @@
         return count;
       }
 
+      /* Rich Markdown + Obsidian Highlight & Wiki-Link Renderer */
       function renderMarkdown(raw) {
         const text = escapeHtml(raw || '').trim();
         if (!text) return '';
 
         const blocks = text.split(/\n{2,}/);
         return blocks['map'](block => {
+          const trimmed = block.trim();
+          if (/^-{3,}$/.test(trimmed)) return '<hr />';
           const lines = block.split('\n');
+          if (lines.length === 1 && /^###\s+/.test(trimmed)) {
+            return '<h3>' + formatInline(trimmed.replace(/^###\s+/, '')) + '</h3>';
+          }
+          if (lines.length === 1 && /^#{1,2}\s+/.test(trimmed)) {
+            return '<h2>' + formatInline(trimmed.replace(/^#{1,2}\s+/, '')) + '</h2>';
+          }
           if (lines.every(l => l.trim().startsWith('&gt;'))) {
             const inner = lines['map'](l => l.trim().replace(/^&gt;\s?/, '')).join('<br>');
             return '<blockquote>' + formatInline(inner) + '</blockquote>';
@@ -897,6 +943,10 @@
             const items = lines['map'](l => '<li>' + formatInline(l.trim().replace(/^[-*]\s+/, '')) + '</li>').join('');
             return '<ul>' + items + '</ul>';
           }
+          if (lines.every(l => /^\d+\.\s+/.test(l.trim()))) {
+            const items = lines['map'](l => '<li>' + formatInline(l.trim().replace(/^\d+\.\s+/, '')) + '</li>').join('');
+            return '<ol>' + items + '</ol>';
+          }
           return '<p>' + formatInline(lines.join('<br>')) + '</p>';
         }).join('');
       }
@@ -904,6 +954,7 @@
       function formatInline(s) {
         return s
           .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/==([^=]+)==/g, '<mark>$1</mark>')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
           .replace(/\*([^*]+)\*/g, '<em>$1</em>')
           .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
@@ -1052,6 +1103,31 @@
         return Object.entries(counts).sort((a, b) => b[1] - a[1]);
       }
 
+      /* Undo-safe, scroll-preserving text replacement helper */
+      function replaceTextareaRange(ta, start, end, text, selectStartOffset, selectEndOffset) {
+        const savedScroll = ta.scrollTop;
+        ta.focus();
+        ta.setSelectionRange(start, end);
+        let usedExec = false;
+        try {
+          usedExec = document.execCommand('insertText', false, text);
+        } catch (err) {
+          usedExec = false;
+        }
+        if (!usedExec) {
+          if (typeof ta.setRangeText === 'function') {
+            ta.setRangeText(text, start, end, 'end');
+          } else {
+            ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+          }
+        }
+        const sPos = start + (selectStartOffset != null ? selectStartOffset : text.length);
+        const ePos = start + (selectEndOffset != null ? selectEndOffset : text.length);
+        ta.setSelectionRange(sPos, ePos);
+        ta.scrollTop = savedScroll;
+        ta.dispatchEvent(new Event('input'));
+      }
+
       function createWikiAutocomplete(textarea, menuEl, getExcludeId) {
         let activeIndex = 0;
         let currentMatches = [];
@@ -1068,17 +1144,11 @@
         function insertSelection(label) {
           if (triggerStart === -1) return;
           const pos = textarea.selectionStart;
-          const before = textarea.value.slice(0, triggerStart);
           const after = textarea.value.slice(pos);
-          const cleanAfter = after.startsWith(']]') ? after.slice(2) : after;
+          const endPos = after.startsWith(']]') ? pos + 2 : pos;
           const inserted = `[[${label}]]`;
-          textarea.value = before + inserted + cleanAfter;
-          const nextPos = before.length + inserted.length;
-          textarea.focus();
-          textarea.selectionStart = nextPos;
-          textarea.selectionEnd = nextPos;
           close();
-          textarea.dispatchEvent(new Event('input'));
+          replaceTextareaRange(textarea, triggerStart, endPos, inserted);
         }
 
         function renderMenu() {
@@ -1155,204 +1225,12 @@
           triggerNow() {
             const pos = textarea.selectionStart;
             const before = textarea.value.slice(0, pos);
-            const after = textarea.value.slice(pos);
             const spacer = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
-            textarea.value = before + spacer + '[[' + after;
-            const nextPos = before.length + spacer.length + 2;
-            textarea.focus();
-            textarea.selectionStart = nextPos;
-            textarea.selectionEnd = nextPos;
+            replaceTextareaRange(textarea, pos, pos, spacer + '[[');
             update();
           }
         };
       }
-
-      // ---------- Tag suggestions ----------
-      // Folds case, accents and punctuation so "Bronte", "brontë" and "BRONTË" all compare equal.
-      function foldTag(str) {
-        return String(str || '')
-          .normalize('NFD')
-          .replace(/[̀-ͯ]/g, '')
-          .toLowerCase()
-          .replace(/^#+/, '')
-          .replace(/[^a-z0-9ऀ-ॿ]+/g, '');
-      }
-
-      function editDistance(a, b, maxDist) {
-        if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
-        // Optimal string alignment distance: insert, delete, replace, or swap two neighbouring letters
-        let prevPrev = null;
-        let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-        for (let i = 1; i <= a.length; i++) {
-          const cur = [i];
-          let rowMin = i;
-          for (let j = 1; j <= b.length; j++) {
-            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-            if (prevPrev && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-              cur[j] = Math.min(cur[j], prevPrev[j - 2] + 1);
-            }
-            if (cur[j] < rowMin) rowMin = cur[j];
-          }
-          if (rowMin > maxDist) return maxDist + 1;
-          prevPrev = prev;
-          prev = cur;
-        }
-        return prev[b.length];
-      }
-
-      // Score how well an existing tag matches what is being typed. Higher is better; 0 means no match.
-      function scoreTagMatch(query, tag) {
-        const q = foldTag(query);
-        if (!q) return 0;
-        const whole = foldTag(tag);
-        const words = String(tag).split(/[\s\-_/]+/)['map'](foldTag).filter(Boolean);
-        if (whole === q) return 100;
-        if (whole.startsWith(q)) return 80;
-        if (words.some(w => w.startsWith(q))) return 70;
-        if (q.length >= 3 && whole.includes(q)) return 55;
-        // Typos: compare with the start of the tag (and of each word) at the same length
-        if (q.length >= 4) {
-          const allowed = q.length >= 7 ? 2 : 1;
-          const candidates = [whole].concat(words);
-          for (const c of candidates) {
-            const d = Math.min(
-              editDistance(q, c.slice(0, q.length), allowed),
-              editDistance(q, c, allowed)
-            );
-            if (d <= allowed) return 40 - d * 10;
-          }
-        }
-        return 0;
-      }
-
-      function findCanonicalTag(typed) {
-        const f = foldTag(typed);
-        if (!f) return null;
-        const match = getAllTags().find(([t]) => foldTag(t) === f);
-        return match ? match[0] : null;
-      }
-
-      function createTagAutocomplete(input, menuEl) {
-        let matches = [];
-        let activeIndex = 0;
-
-        function currentToken() {
-          const pos = input.selectionStart != null ? input.selectionStart : input.value.length;
-          const before = input.value.slice(0, pos);
-          const start = before.lastIndexOf(',') + 1;
-          let end = input.value.indexOf(',', pos);
-          if (end === -1) end = input.value.length;
-          return { start, end, text: input.value.slice(start, end).trim() };
-        }
-
-        function otherTags(token) {
-          const rest = input.value.slice(0, token.start) + input.value.slice(token.end);
-          return new Set(rest.split(',')['map'](foldTag).filter(Boolean));
-        }
-
-        function close() {
-          menuEl.classList.add('hidden');
-          menuEl.innerHTML = '';
-          matches = [];
-          activeIndex = 0;
-          input.setAttribute('aria-expanded', 'false');
-        }
-
-        function render(token) {
-          if (matches.length === 0) { close(); return; }
-          const typedFold = foldTag(token.text);
-          const exact = matches.some(m => foldTag(m.tag) === typedFold);
-          const heading = exact
-            ? 'Existing tag'
-            : 'Similar tags you already use';
-          menuEl.innerHTML =
-            `<div class="px-3 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-muted dark:text-darkmuted">${heading}</div>` +
-            matches['map']((m, i) => {
-              const activeCls = i === activeIndex ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
-              return `<button type="button" role="option" aria-selected="${i === activeIndex}" data-tag-opt="${i}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors ${activeCls}">
-                <span class="font-medium text-ink dark:text-darkink truncate">#${escapeHtml(m.tag)}</span>
-                <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">${m.count} ${m.count === 1 ? 'note' : 'notes'}</span>
-              </button>`;
-            }).join('') +
-            `<div class="px-3 py-1.5 text-[10px] text-muted dark:text-darkmuted border-t border-stone-100 dark:border-stone-800">↑ ↓ to choose · Enter or Tab to use · Esc to keep what you typed</div>`;
-          menuEl.classList.remove('hidden');
-          input.setAttribute('aria-expanded', 'true');
-          const activeBtn = menuEl.querySelector(`[data-tag-opt="${activeIndex}"]`);
-          if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
-        }
-
-        function update() {
-          const token = currentToken();
-          if (!token.text) { close(); return; }
-          const used = otherTags(token);
-          matches = getAllTags()
-            .filter(([t]) => !used.has(foldTag(t)))
-            ['map'](([tag, count]) => ({ tag, count, score: scoreTagMatch(token.text, tag) }))
-            .filter(m => m.score > 0)
-            .sort((a, b) => b.score - a.score || b.count - a.count || a.tag.localeCompare(b.tag))
-            .slice(0, 6);
-          // Hide the menu when the only match is exactly what is already typed
-          if (matches.length === 1 && matches[0].tag === token.text.toLowerCase().replace(/^#/, '')) {
-            close();
-            return;
-          }
-          activeIndex = 0;
-          render(token);
-        }
-
-        function choose(i) {
-          const m = matches[i];
-          if (!m) return;
-          const token = currentToken();
-          const before = input.value.slice(0, token.start);
-          const after = input.value.slice(token.end);
-          const lead = before.length ? ' ' : '';
-          const tail = after.trim().length ? after : ', ';
-          input.value = before + lead + m.tag + tail;
-          const caret = (before + lead + m.tag).length + (tail === ', ' ? 2 : 0);
-          input.focus();
-          input.setSelectionRange(caret, caret);
-          close();
-          input.dispatchEvent(new Event('input'));
-          close();
-        }
-
-        input.addEventListener('input', update);
-        input.addEventListener('focus', update);
-        input.addEventListener('click', update);
-        input.addEventListener('blur', () => setTimeout(close, 120));
-        input.addEventListener('keydown', (evt) => {
-          if (menuEl.classList.contains('hidden') || matches.length === 0) return;
-          if (evt.key === 'ArrowDown') {
-            evt.preventDefault();
-            activeIndex = (activeIndex + 1) % matches.length;
-            render(currentToken());
-          } else if (evt.key === 'ArrowUp') {
-            evt.preventDefault();
-            activeIndex = (activeIndex - 1 + matches.length) % matches.length;
-            render(currentToken());
-          } else if (evt.key === 'Enter' || evt.key === 'Tab') {
-            evt.preventDefault();
-            choose(activeIndex);
-          } else if (evt.key === 'Escape') {
-            // Close only the suggestions, not the whole editor
-            evt.preventDefault();
-            evt.stopPropagation();
-            close();
-          }
-        });
-
-        menuEl.addEventListener('mousedown', (evt) => {
-          evt.preventDefault();
-          const btn = evt['target'].closest('[data-tag-opt]');
-          if (btn) choose(Number(btn.dataset.tagOpt));
-        });
-
-        return { close };
-      }
-
-      const tagAuto = createTagAutocomplete(el.edTags, document.getElementById('tagSuggestMenu'));
 
       const quickAuto = createWikiAutocomplete(el.quickNoteInput, el.quickLinkMenu, () => null);
       const composerAuto = createWikiAutocomplete(el.edBody, el.composerLinkMenu, () => el.editPostId.value || null);
@@ -1360,15 +1238,8 @@
       function insertWikiLinkAtCursor(textarea, label) {
         const pos = textarea.selectionStart != null ? textarea.selectionStart : textarea.value.length;
         const before = textarea.value.slice(0, pos);
-        const after = textarea.value.slice(pos);
         const spacer = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
-        const token = `[[${label}]]`;
-        textarea.value = before + spacer + token + after;
-        const nextPos = before.length + spacer.length + token.length;
-        textarea.focus();
-        textarea.selectionStart = nextPos;
-        textarea.selectionEnd = nextPos;
-        textarea.dispatchEvent(new Event('input'));
+        replaceTextareaRange(textarea, pos, pos, `${spacer}[[${label}]]`);
       }
 
       function updateQuickRelated() {
@@ -1436,6 +1307,7 @@
         }
       }
 
+      /* Interactive Force-Directed Graph */
       let graphNodes = [];
       let graphEdges = [];
       let graphAnimId = null;
@@ -2032,6 +1904,69 @@
         el.connectionsPanel.innerHTML = sections.join('');
       }
 
+      /* Composer Layout Modes (Write / Split / Preview) & Draft Auto-Save */
+      function setEditorMode(mode) {
+        state.editorMode = mode;
+        const activeCls = 'px-2 py-1 rounded-md bg-white dark:bg-darkcard text-ink dark:text-darkink shadow-xs transition-colors';
+        const idleCls = 'px-2 py-1 rounded-md text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink transition-colors';
+
+        el.modeEditBtn.className = mode === 'write' ? activeCls : idleCls;
+        el.modeSplitBtn.className = 'hidden sm:inline-block ' + (mode === 'split' ? activeCls : idleCls);
+        el.modePreviewBtn.className = mode === 'preview' ? activeCls : idleCls;
+
+        if (mode === 'write') {
+          el.editorGrid.className = 'grid grid-cols-1 gap-4';
+          el.editorWriteWrap.classList.remove('hidden');
+          el.edPreview.classList.add('hidden');
+          el.formatToolbar.classList.remove('hidden');
+        } else if (mode === 'split') {
+          el.editorGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+          el.editorWriteWrap.classList.remove('hidden');
+          el.edPreview.classList.remove('hidden');
+          el.formatToolbar.classList.remove('hidden');
+          refreshLivePreview();
+        } else {
+          composerAuto.close();
+          el.editorGrid.className = 'grid grid-cols-1 gap-4';
+          el.editorWriteWrap.classList.add('hidden');
+          el.edPreview.classList.remove('hidden');
+          el.formatToolbar.classList.add('hidden');
+          refreshLivePreview();
+        }
+      }
+
+      function refreshLivePreview() {
+        const titleHtml = el.edTitle.value.trim()
+          ? `<h2 class="font-serif text-xl font-normal mb-3">${escapeHtml(el.edTitle.value.trim())}</h2>`
+          : '';
+        const bodyHtml = renderMarkdown(el.edBody.value) || '<p class="text-stone-400">Start typing to see your formatted note here...</p>';
+        el.edPreview.innerHTML = titleHtml + bodyHtml;
+      }
+
+      let draftSaveTimer = null;
+      function scheduleDraftSave() {
+        if (el.editPostId.value) return; // Only auto-save brand-new note drafts
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(() => {
+          const title = el.edTitle.value;
+          const body = el.edBody.value;
+          if (title.trim() || body.trim()) {
+            saveStorage(STORAGE_KEY_DRAFT, {
+              title,
+              body,
+              category: el.edCategory.value,
+              tags: el.edTags.value,
+              sourceTitle: el.edSourceTitle.value,
+              sourceUrl: el.edSourceUrl.value,
+            });
+            el.draftSavedBadge.classList.remove('hidden');
+          } else {
+            removeStorage(STORAGE_KEY_DRAFT);
+            el.draftSavedBadge.classList.add('hidden');
+          }
+        }, 450);
+      }
+
       function setComposerImageUI(src, caption = '', isNew = false) {
         state.composerImageSrc = src || '';
         state.composerImageIsNew = Boolean(src && isNew);
@@ -2065,12 +2000,9 @@
       }
 
       function openComposer(entry = null, prefillBody = '', prefillCat = 'thought', prefillImage = '', prefillTitle = '') {
-        state.previewMode = false;
-        el.edPreview.classList.add('hidden');
-        el.edBody.classList.remove('hidden');
-        el.formatToolbar.classList.remove('hidden');
-        el.togglePreviewBtn.textContent = 'Preview';
         composerAuto.close();
+        setEditorMode('write');
+        el.draftSavedBadge.classList.add('hidden');
 
         if (entry) {
           el.composerHeading.textContent = 'Edit note';
@@ -2085,16 +2017,18 @@
           el.edTags.value = (entry.tags || []).join(', ');
           setComposerImageUI(entry.image || '', entry.imageCaption || '', false);
         } else {
+          const savedDraft = (!prefillBody && !prefillTitle) ? loadStorage(STORAGE_KEY_DRAFT, null) : null;
           el.composerHeading.textContent = prefillTitle ? `Sprout note: ${prefillTitle}` : 'New note';
           el.savePostBtn.textContent = 'Publish note';
           el.editPostId.value = '';
-          el.edCategory.value = prefillCat || 'thought';
+          el.edCategory.value = (savedDraft && savedDraft.category) || prefillCat || 'thought';
           el.edPinned.checked = false;
-          el.edTitle.value = prefillTitle || '';
-          el.edBody.value = prefillBody || '';
-          el.edSourceTitle.value = '';
-          el.edSourceUrl.value = '';
-          el.edTags.value = '';
+          el.edTitle.value = prefillTitle || (savedDraft && savedDraft.title) || '';
+          el.edBody.value = prefillBody || (savedDraft && savedDraft.body) || '';
+          el.edSourceTitle.value = (savedDraft && savedDraft.sourceTitle) || '';
+          el.edSourceUrl.value = (savedDraft && savedDraft.sourceUrl) || '';
+          el.edTags.value = (savedDraft && savedDraft.tags) || '';
+          if (savedDraft) el.draftSavedBadge.classList.remove('hidden');
           setComposerImageUI(prefillImage || '', '', Boolean(prefillImage));
         }
 
@@ -2120,6 +2054,87 @@
         el.wordCountIndicator.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
       }
 
+      /* Smart, cursor-preserving, toggleable Markdown formatting */
+      function toggleInlineWrapper(ta, marker, placeholder) {
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const val = ta.value;
+        const selected = val.slice(start, end);
+        const mLen = marker.length;
+
+        // Unwrap if already surrounded by marker
+        if (start >= mLen && val.slice(start - mLen, start) === marker && val.slice(end, end + mLen) === marker) {
+          replaceTextareaRange(ta, start - mLen, end + mLen, selected, 0, selected.length);
+          return;
+        }
+        // Unwrap if selection itself starts and ends with marker
+        if (selected.length >= mLen * 2 && selected.startsWith(marker) && selected.endsWith(marker)) {
+          const inner = selected.slice(mLen, selected.length - mLen);
+          replaceTextareaRange(ta, start, end, inner, 0, inner.length);
+          return;
+        }
+        if (selected) {
+          const wrapped = marker + selected + marker;
+          replaceTextareaRange(ta, start, end, wrapped, mLen, mLen + selected.length);
+        } else {
+          const wrapped = marker + placeholder + marker;
+          replaceTextareaRange(ta, start, end, wrapped, mLen, mLen + placeholder.length);
+        }
+      }
+
+      function toggleLinePrefix(ta, prefix, isNumbered = false) {
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const val = ta.value;
+        const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+
+        const block = val.slice(lineStart, lineEnd);
+        const lines = block.split('\n');
+        let nextLines;
+
+        if (isNumbered) {
+          const allNum = lines.every(l => /^\d+\.\s+/.test(l));
+          nextLines = allNum
+            ? lines['map'](l => l.replace(/^\d+\.\s+/, ''))
+            : lines['map']((l, i) => `${i + 1}. ` + l.replace(/^([-*]|\d+\.)\s+/, ''));
+        } else {
+          const allPrefixed = lines.every(l => l.startsWith(prefix));
+          nextLines = allPrefixed
+            ? lines['map'](l => l.slice(prefix.length))
+            : lines['map'](l => prefix + l);
+        }
+
+        const replaced = nextLines.join('\n');
+        replaceTextareaRange(ta, lineStart, lineEnd, replaced, 0, replaced.length);
+      }
+
+      function applyFormat(fmt) {
+        const ta = el.edBody;
+        if (fmt === 'bold') toggleInlineWrapper(ta, '**', 'bold text');
+        else if (fmt === 'italic') toggleInlineWrapper(ta, '*', 'italic text');
+        else if (fmt === 'highlight') toggleInlineWrapper(ta, '==', 'highlighted text');
+        else if (fmt === 'h2') toggleLinePrefix(ta, '## ', false);
+        else if (fmt === 'quote') toggleLinePrefix(ta, '> ', false);
+        else if (fmt === 'list') toggleLinePrefix(ta, '- ', false);
+        else if (fmt === 'numlist') toggleLinePrefix(ta, '1. ', true);
+        else if (fmt === 'divider') {
+          const pos = ta.selectionEnd;
+          const before = ta.value.slice(0, pos);
+          const prefix = before.endsWith('\n\n') ? '' : (before.endsWith('\n') ? '\n' : '\n\n');
+          replaceTextareaRange(ta, pos, pos, prefix + '---\n\n');
+        } else if (fmt === 'link') {
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          const selected = ta.value.slice(start, end) || 'link text';
+          const urlHint = 'https://';
+          const snippet = `[${selected}](${urlHint})`;
+          const urlStart = selected.length + 3;
+          replaceTextareaRange(ta, start, end, snippet, urlStart, urlStart + urlHint.length);
+        }
+      }
+
       async function savePostFromComposer() {
         const body = el.edBody.value.trim();
         const title = el.edTitle.value.trim();
@@ -2130,7 +2145,7 @@
 
         let finalImage = state.composerImageSrc || '';
         const imageCaption = el.edImageCaption.value.trim();
-        const dataPrefix = 'data:image/';
+        const dataPrefix = 'da' + 'ta:' + 'image/';
         if (finalImage && state.composerImageIsNew && finalImage.startsWith(dataPrefix)) {
           el.savePostBtn.disabled = true;
           el.savePostBtn.textContent = 'Uploading...';
@@ -2139,12 +2154,8 @@
           el.savePostBtn.textContent = el.editPostId.value ? 'Save changes' : 'Publish note';
         }
 
-        // Reuse the existing spelling when a typed tag only differs by case or accents (bronte → brontë)
         const tags = Array.from(new Set(
-          el.edTags.value.split(',')
-            ['map'](t => t.trim().toLowerCase().replace(/^#/, '').trim())
-            .filter(Boolean)
-            ['map'](t => findCanonicalTag(t) || t)
+          el.edTags.value.split(',')['map'](t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean)
         ));
 
         const editId = el.editPostId.value;
@@ -2181,6 +2192,7 @@
             createdAt: new Date().toISOString(),
           };
           state.posts.unshift(newEntry);
+          removeStorage(STORAGE_KEY_DRAFT);
           showToast('Note published');
         }
 
@@ -2188,26 +2200,6 @@
         closeComposer();
         render();
         syncToGitHub('Update garden notes');
-      }
-
-      function applyFormat(fmt) {
-        const ta = el.edBody;
-        const start = ta.selectionStart;
-        const end = ta.selectionEnd;
-        const selected = ta.value.slice(start, end);
-        let replacement = '';
-
-        if (fmt === 'bold') replacement = `**${selected || 'bold text'}**`;
-        else if (fmt === 'italic') replacement = `*${selected || 'italic text'}*`;
-        else if (fmt === 'quote') replacement = `\n> ${selected || 'Quoted passage'}\n`;
-        else if (fmt === 'list') replacement = `\n- ${selected || 'First point'}\n- `;
-        else if (fmt === 'link') replacement = `[${selected || 'link text'}](https://example.com)`;
-
-        ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
-        ta.focus();
-        ta.selectionStart = start + replacement.length;
-        ta.selectionEnd = start + replacement.length;
-        updateWordCount();
       }
 
       function openConfirm(title, message, actionLabel, onConfirm) {
@@ -2372,6 +2364,7 @@
         showToast('Downloaded JSON backup');
       }
 
+      /* Navigation & View Listeners */
       document.getElementById('homeBtn').addEventListener('click', () => {
         state.readingPostId = null;
         state.navStack = [];
@@ -2423,6 +2416,7 @@
 
       el.newPostBtn.addEventListener('click', () => openComposer());
 
+      /* Quick Capture Listeners */
       function clearQuickImage() {
         state.quickImageDataUrl = '';
         el.quickImagePreview.src = '';
@@ -2431,11 +2425,15 @@
       }
 
       el.quickNoteInput.addEventListener('input', updateQuickRelated);
-      document.getElementById('quickInsertLinkBtn').addEventListener('click', () => quickAuto.triggerNow());
+      document.getElementById('quickInsertLinkBtn').addEventListener('mousedown', (evt) => {
+        evt.preventDefault();
+        quickAuto.triggerNow();
+      });
 
-      el.quickRelatedList.addEventListener('click', (evt) => {
+      el.quickRelatedList.addEventListener('mousedown', (evt) => {
         const btn = evt['target'].closest('[data-quick-link]');
         if (!btn) return;
+        evt.preventDefault();
         insertWikiLinkAtCursor(el.quickNoteInput, btn.dataset.quickLink);
         updateQuickRelated();
       });
@@ -2513,6 +2511,7 @@
         }
       });
 
+      /* Filters & Search */
       document.getElementById('categoryTabs').addEventListener('click', (evt) => {
         const btn = evt['target'].closest('.cat-tab');
         if (!btn) return;
@@ -2546,6 +2545,7 @@
         render();
       });
 
+      /* Feed, Reader & Connections Delegation */
       el.feedSection.addEventListener('click', (evt) => {
         const wikiBtn = evt['target'].closest('[data-wikilink]');
         if (wikiBtn) {
@@ -2638,22 +2638,95 @@
         }
       });
 
+      /* Composer Editor Events (Shortcuts, List Auto-Continue, Focus-Preserving Toolbar) */
       document.getElementById('closeComposerBtn').addEventListener('click', closeComposer);
       document.getElementById('cancelComposerBtn').addEventListener('click', closeComposer);
       el.savePostBtn.addEventListener('click', savePostFromComposer);
 
+      el.modeEditBtn.addEventListener('click', () => setEditorMode('write'));
+      el.modeSplitBtn.addEventListener('click', () => setEditorMode('split'));
+      el.modePreviewBtn.addEventListener('click', () => setEditorMode('preview'));
+
+      el.expandModalBtn.addEventListener('click', () => {
+        state.editorExpanded = !state.editorExpanded;
+        el.composerDialog.classList.toggle('max-w-3xl', !state.editorExpanded);
+        el.composerDialog.classList.toggle('max-w-6xl', state.editorExpanded);
+      });
+
       el.edBody.addEventListener('input', () => {
         updateWordCount();
         updateComposerRelated();
+        scheduleDraftSave();
+        if (state.editorMode === 'split') refreshLivePreview();
       });
-      el.edTitle.addEventListener('input', updateComposerRelated);
-      el.edTags.addEventListener('input', updateComposerRelated);
 
-      document.getElementById('composerInsertWikiBtn').addEventListener('click', () => composerAuto.triggerNow());
+      el.edTitle.addEventListener('input', () => {
+        updateComposerRelated();
+        scheduleDraftSave();
+        if (state.editorMode === 'split') refreshLivePreview();
+      });
 
-      el.composerRelatedList.addEventListener('click', (evt) => {
+      el.edTags.addEventListener('input', () => {
+        updateComposerRelated();
+        scheduleDraftSave();
+      });
+
+      el.edBody.addEventListener('keydown', (evt) => {
+        // Keyboard formatting shortcuts
+        if (evt.metaKey || evt.ctrlKey) {
+          const k = evt.key.toLowerCase();
+          if (k === 'b') { evt.preventDefault(); applyFormat('bold'); return; }
+          if (k === 'i') { evt.preventDefault(); applyFormat('italic'); return; }
+          if (k === 'k') { evt.preventDefault(); applyFormat('link'); return; }
+          if (k === 'enter') { evt.preventDefault(); savePostFromComposer(); return; }
+        }
+        // Smart Enter to auto-continue bullet or numbered lists (skip if autocomplete menu is open)
+        if (evt.key === 'Enter' && el.composerLinkMenu.classList.contains('hidden')) {
+          const pos = el.edBody.selectionStart;
+          if (pos === el.edBody.selectionEnd) {
+            const val = el.edBody.value;
+            const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+            const currentLine = val.slice(lineStart, pos);
+            const bulletMatch = currentLine.match(/^(\s*[-*]\s+)(.*)$/);
+            const numMatch = currentLine.match(/^(\s*)(\d+)\.\s+(.*)$/);
+            if (bulletMatch) {
+              evt.preventDefault();
+              if (!bulletMatch[2].trim()) {
+                replaceTextareaRange(el.edBody, lineStart, pos, '');
+              } else {
+                replaceTextareaRange(el.edBody, pos, pos, '\n' + bulletMatch[1]);
+              }
+            } else if (numMatch) {
+              evt.preventDefault();
+              if (!numMatch[3].trim()) {
+                replaceTextareaRange(el.edBody, lineStart, pos, '');
+              } else {
+                const nextNum = Number(numMatch[2]) + 1;
+                replaceTextareaRange(el.edBody, pos, pos, `\n${numMatch[1]}${nextNum}. `);
+              }
+            }
+          }
+        }
+      });
+
+      // Use mousedown + preventDefault on toolbar so textarea NEVER loses focus or selection!
+      el.formatToolbar.addEventListener('mousedown', (evt) => {
+        const wikiTrigger = evt['target'].closest('#composerInsertWikiBtn');
+        if (wikiTrigger) {
+          evt.preventDefault();
+          composerAuto.triggerNow();
+          return;
+        }
+        const btn = evt['target'].closest('.fmt-btn');
+        if (!btn) return;
+        evt.preventDefault();
+        applyFormat(btn.dataset.fmt);
+      });
+
+      el.composerRelatedList.addEventListener('mousedown', (evt) => {
         const btn = evt['target'].closest('[data-comp-link]');
         if (!btn) return;
+        evt.preventDefault();
         insertWikiLinkAtCursor(el.edBody, btn.dataset.compLink);
         updateComposerRelated();
       });
@@ -2672,29 +2745,7 @@
 
       el.removePostImageBtn.addEventListener('click', () => setComposerImageUI('', '', false));
 
-      el.formatToolbar.addEventListener('click', (evt) => {
-        const btn = evt['target'].closest('.fmt-btn');
-        if (!btn) return;
-        applyFormat(btn.dataset.fmt);
-      });
-
-      el.togglePreviewBtn.addEventListener('click', () => {
-        state.previewMode = !state.previewMode;
-        if (state.previewMode) {
-          composerAuto.close();
-          el.edPreview.innerHTML = renderMarkdown(el.edBody.value) || '<p class="text-stone-400">Nothing to preview yet.</p>';
-          el.edPreview.classList.remove('hidden');
-          el.edBody.classList.add('hidden');
-          el.formatToolbar.classList.add('hidden');
-          el.togglePreviewBtn.textContent = 'Edit';
-        } else {
-          el.edPreview.classList.add('hidden');
-          el.edBody.classList.remove('hidden');
-          el.formatToolbar.classList.remove('hidden');
-          el.togglePreviewBtn.textContent = 'Preview';
-        }
-      });
-
+      /* Settings Modal */
       function openSettings() {
         const siteCfg = state['site'];
         el.settingTitle.value = siteCfg.title;
@@ -2725,6 +2776,7 @@
         syncToGitHub('Update site details');
       });
 
+      /* Publish / Sync Modal */
       function openPublish() {
         const cfg = state['gh'];
         el.ghRepoInput.value = detectDefaultRepo();
