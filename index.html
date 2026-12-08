@@ -177,6 +177,10 @@
           <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
           <span id="seedsBadgeText">0 seeds</span>
         </button>
+        <button id="randomNoteBtn" class="inline-flex items-center gap-1.5 text-xs px-2.5 h-8 rounded-lg hover:subtle-bg text-muted hover:text-current transition" title="Open a random note">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Random</span>
+        </button>
         <button id="syncBtn" class="owner-only items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg hover:subtle-bg text-muted hover:text-current transition" title="Sync & Publish to GitHub">
           <i data-lucide="globe" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Sync &amp; Publish</span>
@@ -302,6 +306,9 @@
           <span id="readerMeta" class="text-xs text-muted truncate"></span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          <button id="readerRandomBtn" class="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:subtle-bg text-muted hover:text-current transition" title="Another random note">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          </button>
           <button id="readerShareBtn" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg hover:subtle-bg text-muted hover:text-current transition" title="Copy direct link to this note">
             <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
             <span id="readerShareLabel">Copy link</span>
@@ -581,7 +588,6 @@
         synced: false
       };
 
-      // In-session cache so freshly uploaded images preview instantly before GitHub Pages rebuilds
       var inlineImgCache = {};
 
       var wikiCtx = {
@@ -794,7 +800,6 @@
             closeLists();
             return;
           }
-          // Standalone inline image: [path/or/url]
           var imgMatch = t.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
           if (imgMatch) {
             flushPara(); closeLists();
@@ -848,7 +853,6 @@
 
       function renderInline(str) {
         var out = escapeHtml(str);
-        // Inline images mixed inside a paragraph
         out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, src) {
           return '<img src="' + escapeHtml(resolveImgSrc(src)) + '" alt="' + alt + '" class="zoomable-img max-w-full rounded-xl border border-theme my-3 cursor-zoom-in" loading="lazy" />';
         });
@@ -1007,6 +1011,20 @@
         renderPosts();
         if (state.view === 'graph') renderGraph();
         if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openRandomNote() {
+        if (!state.posts.length) {
+          showToast('No notes yet to open.');
+          return;
+        }
+        var pool = state.posts.length > 1 && state.activeEntryId
+          ? state.posts.filter(function (p) { return p['id'] !== state.activeEntryId; })
+          : state.posts;
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) {
+          openReader(pick['id'], { pushNav: Boolean(state.activeEntryId) });
+        }
       }
 
       function getBacklinks(entry) {
@@ -1575,7 +1593,6 @@
         hideTagSuggest();
       }
 
-      // Smart image preparation: keeps crisp small PNG diagrams lossless; compresses larger images cleanly
       function prepareImage(file, cb) {
         var reader = new FileReader();
         reader.onload = function (ev) {
@@ -2012,6 +2029,7 @@
         $('viewGraphBtn').addEventListener('click', function () { switchView('graph'); });
         $('graphShowTags').addEventListener('change', renderGraph);
         $('graphResetBtn').addEventListener('click', renderGraph);
+        $('randomNoteBtn').addEventListener('click', openRandomNote);
 
         $('themeBtn').addEventListener('click', function () {
           var isDark = document.documentElement.classList.toggle('dark');
@@ -2082,6 +2100,7 @@
           var prev = state.navStack.pop();
           if (prev) openReader(prev, { fromBack: true });
         });
+        $('readerRandomBtn').addEventListener('click', openRandomNote);
         $('readerShareBtn').addEventListener('click', function () {
           var entry = state.posts.find(function (p) { return p['id'] === state.activeEntryId; });
           if (!entry) return;
@@ -2189,7 +2208,6 @@
           applyFormat(btn.dataset.fmt);
         });
 
-        // Inline image picker, paste & drag-drop
         $('edInlineImgInput').addEventListener('change', function (e) {
           insertInlineImageFiles(e['target'].files);
           e['target'].value = '';
