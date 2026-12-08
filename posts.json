@@ -6,6 +6,20 @@
   },
   "posts": [
     {
+      "id": "post-1796697118059-6srm",
+      "title": "Gemini (Neon) gives solid book recommendations",
+      "category": "thought",
+      "body": "Today I asked Gemini if it had to recommend only one book written by an Indian author, then which book it would be? And it recommended 'A Fine Balance' by 'Rohinton Mistry'. And it was a pleasant surprise. I was really surprised and really happy by Gemini recommending that book because first, I had read that book, and secondly, that it is my favourite book. \n\nIf people also ask me that which is one book by an Indian author they should read, I always recommend A Fine Balance. And after that, I recommend 'The White Tiger' by Arvind Adiga. \n\nSo A Fine Balance and The White Tiger are two of my best books written by Indian authors. And I was really pleasantly surprised and really happy that Gemini gave that book as a recommendation. And this is one of the reasons I like talking with Gemini a lot nowadays because it's giving really cool and really good and really sensible recommendations.",
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "tags": [],
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "isExample": false,
+      "createdAt": "2026-12-08T02:31:58.059Z"
+    },
+    {
       "id": "post-1796615089782-vr3m",
       "title": "",
       "category": "thought",
@@ -157,5 +171,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-07T03:45:09.448Z"
+  "updatedAt": "2026-12-08T02:32:01.354Z"
 }
