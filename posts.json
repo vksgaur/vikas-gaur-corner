@@ -6,6 +6,19 @@
   },
   "posts": [
     {
+      "id": "1796745757451",
+      "title": "Why the dollar became the world’s default \"good money\"",
+      "category": "thought",
+      "body": "Four interlocking pillars turned the U.S. dollar from a national currency into global financial infrastructure:\n\n==1. The 1944 Bretton Woods head start==\n\nNear the end of World War II, Europe’s economies lay in ruins while the United States held most of the world's gold. At the 1944 Bretton Woods Conference in New Hampshire, 44 Allied nations agreed to peg their currencies to the U.S. dollar, while the U.S. promised to convert foreign governments' dollars into gold at a fixed $35 per ounce.",
+      "tags": [],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-08T16:02:37.451Z"
+    },
+    {
       "id": "1796744707276",
       "title": "Theirs Law: When Good Money Drives Out The Bad Money",
       "category": "thought",
@@ -303,5 +316,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-08T15:54:01.453Z"
+  "updatedAt": "2026-12-08T16:02:37.460Z"
 }
