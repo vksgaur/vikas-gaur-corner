@@ -9,8 +9,10 @@
       "id": "1796745757451",
       "title": "Why the dollar became the world’s default \"good money\"",
       "category": "thought",
-      "body": "Four interlocking pillars turned the U.S. dollar from a national currency into global financial infrastructure:\n\n==1. The 1944 Bretton Woods head start==\n\nNear the end of World War II, Europe’s economies lay in ruins while the United States held most of the world's gold. At the 1944 Bretton Woods Conference in New Hampshire, 44 Allied nations agreed to peg their currencies to the U.S. dollar, while the U.S. promised to convert foreign governments' dollars into gold at a fixed $35 per ounce.",
-      "tags": [],
+      "body": "Four interlocking pillars turned the U.S. dollar from a national currency into global financial infrastructure:\n\n==1. The 1944 Bretton Woods head start==\n\nNear the end of World War II, Europe’s economies lay in ruins while the United States held most of the world's gold. At the 1944 Bretton Woods Conference in New Hampshire, 44 Allied nations agreed to peg their currencies to the U.S. dollar, while the U.S. promised to convert foreign governments' dollars into gold at a fixed $35 per ounce.\n\nThat gathering effectively wired global trade around the dollar. When the U.S. ended gold convertibility in 1971, the dollar did not collapse—by then, global banks, supply chains, and contracts were already too deeply built around it to switch.\n\n==2. The world’s deepest \"parking lot\" for cash==\n\nIf a country or multinational earns $50 billion from exports, stuffing paper bills into a vault is impractical—it needs a safe, interest-bearing asset it can sell for cash in seconds during a crisis. The U.S. Treasury bond market is unmatched in size, liquidity, and openness. No rival country offers a safe asset market large enough to absorb the world's surplus savings without distorting prices.\n\n==3. The network effect==\n\nMoney works a lot like language. English dominates international aviation not because its grammar is flawless, but because every pilot and air-traffic controller already speaks it. Because oil, metals, and global shipping contracts have been invoiced in dollars for decades, businesses need dollars to buy inputs—so they demand dollars when selling outputs.\n\n==4. Relative stability and openness==\n\nThe dollar loses purchasing power to inflation over time, too—just much more slowly and predictably than most alternatives. Combined with open financial markets and independent courts, ordinary citizens facing a collapsing local currency trust that a dollar bill will still buy groceries next month and next year.",
+      "tags": [
+        "finance"
+      ],
       "sourceTitle": "",
       "sourceUrl": "",
       "pinned": false,
@@ -316,5 +318,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-08T16:02:37.460Z"
+  "updatedAt": "2026-12-08T16:08:57.465Z"
 }
