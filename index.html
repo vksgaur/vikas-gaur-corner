@@ -87,13 +87,18 @@
     .dark .wikilink-btn:hover { background: rgba(224, 154, 114, 0.22); }
     .wikilink-btn.unresolved {
       color: #6B665E;
-      background: transparent;
-      border-bottom: 1.5px dashed rgba(107, 102, 94, 0.55);
-      padding: 0 0.18rem;
+      background: rgba(107, 102, 94, 0.06);
+      border-bottom: 1.5px dashed rgba(166, 93, 55, 0.55);
+      padding: 0.04rem 0.3rem;
+    }
+    .wikilink-btn.unresolved:hover {
+      color: #A65D37;
+      background: rgba(166, 93, 55, 0.1);
     }
     .dark .wikilink-btn.unresolved {
       color: #9A948A;
-      border-bottom-color: rgba(154, 148, 138, 0.55);
+      background: rgba(154, 148, 138, 0.08);
+      border-bottom-color: rgba(224, 154, 114, 0.5);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -153,6 +158,10 @@
         <span id="statTopics">0 topics</span>
         <span class="opacity-40">&bull;</span>
         <span id="statUpdated">Updated today</span>
+        <button id="seedsBadgeBtn" type="button" class="hidden inline-flex items-center gap-1 text-accent hover:underline font-medium">
+          <span>&bull;</span>
+          <span id="seedsBadgeText">0 seeds to write</span>
+        </button>
         <span id="syncStatusDot" class="hidden items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">&bull; Synced to GitHub</span>
       </div>
     </section>
@@ -184,7 +193,7 @@
               <option value="idea">Idea</option>
               <option value="find">Interesting Find</option>
             </select>
-            <button id="quickInsertLinkBtn" type="button" title="Link highlighted phrase or insert note link" class="inline-flex items-center gap-1 text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+            <button id="quickInsertLinkBtn" type="button" title="Link highlighted phrase or create a new seed node" class="inline-flex items-center gap-1 text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
               <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
               <span>Link note</span>
             </button>
@@ -232,6 +241,7 @@
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Reading</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-600"></span>Idea</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-600"></span>Find</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-accent inline-block"></span>Seed</span>
           </div>
           <div class="flex items-center gap-3">
             <label class="inline-flex items-center gap-1.5 text-muted dark:text-darkmuted cursor-pointer select-none">
@@ -246,7 +256,7 @@
         <div id="graphCanvasWrap" class="relative w-full h-[460px] sm:h-[520px] bg-paper/60 dark:bg-darkbg/60 select-none">
           <canvas id="graphCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
           <div id="graphHint" class="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-white/85 dark:bg-darkcard/85 border border-stone-200/70 dark:border-stone-800 text-[11px] text-muted dark:text-darkmuted">
-            Click a node to open note &middot; Drag to arrange
+            Click a node to open or sprout a seed &middot; Drag to arrange
           </div>
         </div>
       </div>
@@ -297,6 +307,19 @@
       </div>
     </div>
   </footer>
+
+  <!-- Seeds to Write Modal (Owner Mode) -->
+  <div id="seedsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="bg-paper dark:bg-darkcard w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold">Seed nodes waiting to be written</h2>
+        <button id="closeSeedsBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink dark:hover:text-darkink" aria-label="Close seeds list">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="seedsModalList" class="p-5 space-y-2.5 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
 
   <!-- Composer Modal -->
   <div id="composerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/50 backdrop-blur-xs">
@@ -350,7 +373,7 @@
           <button type="button" data-fmt="numlist" title="Numbered list" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">1. List</button>
           <button type="button" data-fmt="link" title="Web Link (Cmd/Ctrl+K)" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">Link</button>
           <button type="button" data-fmt="divider" title="Section divider" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&mdash;</button>
-          <button type="button" id="composerInsertWikiBtn" title="Highlight a word and click to link it to another note (Cmd/Ctrl+L)" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
+          <button type="button" id="composerInsertWikiBtn" title="Highlight a word and click to link it or create a new seed node (Cmd/Ctrl+L)" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
             <i data-lucide="link-2" class="w-3 h-3"></i>
             <span>[[ Link note</span>
           </button>
@@ -358,7 +381,7 @@
 
         <div id="editorGrid" class="grid grid-cols-1 gap-4">
           <div id="editorWriteWrap" class="relative">
-            <textarea id="postBody" rows="10" placeholder="Write freely... Highlight any phrase (like 'George Orwell') and click [[ Link note (or Cmd/Ctrl+L) to link it without replacing your wording." class="w-full bg-white/70 dark:bg-darkbg/70 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3.5 text-[15px] sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none focus:border-accent/60 resize-y min-h-[220px]"></textarea>
+            <textarea id="postBody" rows="10" placeholder="Write freely... Highlight any concept (like 'attention residue') and click [[ Link note to connect it to an existing note or create a new seed node." class="w-full bg-white/70 dark:bg-darkbg/70 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3.5 text-[15px] sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none focus:border-accent/60 resize-y min-h-[220px]"></textarea>
             <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden z-30"></div>
           </div>
 
@@ -399,7 +422,6 @@
           </div>
         </div>
 
-        <!-- Tags Input with Auto-Suggestion Dropdown -->
         <div class="relative">
           <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated — existing tags auto-suggest as you type)</label>
           <input id="postTags" type="text" autocomplete="off" placeholder="books, literature, philosophy, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
@@ -676,6 +698,10 @@
         statLinks: document.getElementById('statLinks'),
         statTopics: document.getElementById('statTopics'),
         statUpdated: document.getElementById('statUpdated'),
+        seedsBadgeBtn: document.getElementById('seedsBadgeBtn'),
+        seedsBadgeText: document.getElementById('seedsBadgeText'),
+        seedsModal: document.getElementById('seedsModal'),
+        seedsModalList: document.getElementById('seedsModalList'),
         syncStatusDot: document.getElementById('syncStatusDot'),
         heroSection: document.getElementById('heroSection'),
         quickCaptureSection: document.getElementById('quickCaptureSection'),
@@ -776,6 +802,12 @@
           .replace(/'/g, '&#39;');
       }
 
+      function formatSeedTitle(str) {
+        const cleaned = String(str || '').trim().replace(/\s+/g, ' ');
+        if (!cleaned) return '';
+        return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+      }
+
       function safeUrl(url) {
         if (!url) return '';
         const trimmed = url.trim();
@@ -862,6 +894,23 @@
         return results;
       }
 
+      /* Collect all unwritten Seed Nodes across the garden */
+      function getUnwrittenSeeds() {
+        const seedMap = {};
+        state.posts.forEach(item => {
+          extractWikiLinks(item.body || '').forEach(dest => {
+            if (!findPostByLinkTarget(dest)) {
+              const key = normalizeKey(dest);
+              if (!seedMap[key]) {
+                seedMap[key] = { title: dest, sources: [] };
+              }
+              seedMap[key].sources.push(item);
+            }
+          });
+        });
+        return Object.values(seedMap).sort((a, b) => b.sources.length - a.sources.length);
+      }
+
       function extractKeywords(text) {
         return stripWikiMarkup(text || '')
           .toLowerCase()
@@ -919,9 +968,7 @@
       function countTotalConnections() {
         let count = 0;
         state.posts.forEach(item => {
-          extractWikiLinks(item.body || '').forEach(t => {
-            if (findPostByLinkTarget(t)) count++;
-          });
+          count += extractWikiLinks(item.body || '').length;
         });
         return count;
       }
@@ -971,7 +1018,7 @@
             const display = (parts[1] || dest).trim();
             const found = findPostByLinkTarget(dest);
             const cls = found ? 'wikilink-btn' : 'wikilink-btn unresolved';
-            const titleAttr = found ? `Open note: ${escapeHtml(getNoteLabel(found))}` : 'Note not created yet — click to create';
+            const titleAttr = found ? `Open note: ${escapeHtml(getNoteLabel(found))}` : `Seed node: "${escapeHtml(dest)}" — click to write`;
             return `<button type="button" class="${cls}" data-wikilink="${escapeHtml(dest)}" title="${titleAttr}">${escapeHtml(display)}</button>`;
           });
       }
@@ -1135,10 +1182,11 @@
         ta.dispatchEvent(new Event('input'));
       }
 
-      /* Wiki-Link Autocomplete + Selected-Word Alias Linker ([[Full Title|Selected Word]]) */
+      /* Wiki-Link Autocomplete + Selected-Word Alias Linker + Seed Node Creator */
       function createWikiAutocomplete(textarea, menuEl, getExcludeId) {
         let activeIndex = 0;
         let currentMatches = [];
+        let seedCandidate = '';
         let triggerStart = -1;
         let aliasMode = false;
         let aliasStart = -1;
@@ -1149,6 +1197,7 @@
           menuEl.classList.add('hidden');
           menuEl.innerHTML = '';
           currentMatches = [];
+          seedCandidate = '';
           triggerStart = -1;
           aliasMode = false;
           aliasStart = -1;
@@ -1157,27 +1206,30 @@
           activeIndex = 0;
         }
 
-        function insertSelection(noteTitle) {
+        function insertSelection(noteTitle, isNewSeed = false) {
+          const cleanTitle = noteTitle.trim();
+          if (!cleanTitle) return;
           if (aliasMode && aliasStart !== -1) {
-            const cleanTitle = noteTitle.trim();
             const cleanAlias = aliasText.trim();
-            const inserted = normalizeKey(cleanTitle) === normalizeKey(cleanAlias)
+            const inserted = cleanTitle === cleanAlias
               ? `[[${cleanTitle}]]`
               : `[[${cleanTitle}|${cleanAlias}]]`;
             const s = aliasStart;
             const e = aliasEnd;
             close();
             replaceTextareaRange(textarea, s, e, inserted);
+            if (isNewSeed) showToast(`Seed node "${cleanTitle}" linked — write it anytime!`);
             return;
           }
           if (triggerStart === -1) return;
           const pos = textarea.selectionStart;
           const after = textarea.value.slice(pos);
           const endPos = after.startsWith(']]') ? pos + 2 : pos;
-          const inserted = `[[${noteTitle}]]`;
+          const inserted = `[[${cleanTitle}]]`;
           const s = triggerStart;
           close();
           replaceTextareaRange(textarea, s, endPos, inserted);
+          if (isNewSeed) showToast(`Seed node "${cleanTitle}" linked — write it anytime!`);
         }
 
         function filterNotes(qStr) {
@@ -1185,19 +1237,22 @@
           const excludeId = getExcludeId ? getExcludeId() : null;
           const all = state.posts.filter(item => item['id'] !== excludeId);
           if (!q) return all.slice(0, 8);
-          const matched = all.filter(item =>
+          return all.filter(item =>
             getNoteLabel(item).toLowerCase().includes(q) ||
             (item.body || '').toLowerCase().includes(q) ||
             (item.tags || []).some(t => t.includes(q))
-          );
-          return (matched.length > 0 ? matched : all).slice(0, 8);
+          ).slice(0, 8);
+        }
+
+        function computeSeedOption(rawQuery) {
+          const nice = formatSeedTitle(rawQuery);
+          if (!nice) return '';
+          const exists = Boolean(findPostByLinkTarget(nice));
+          return exists ? '' : nice;
         }
 
         function renderOptionRows() {
-          if (currentMatches.length === 0) {
-            return '<div class="px-3 py-2.5 text-xs text-muted dark:text-darkmuted">No matching notes yet.</div>';
-          }
-          return currentMatches['map']((item, i) => {
+          const rows = currentMatches['map']((item, i) => {
             const label = getNoteLabel(item);
             const meta = CATEGORY_META[item.category] || CATEGORY_META.thought;
             const activeCls = i === activeIndex ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
@@ -1208,7 +1263,38 @@
               </span>
               <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">${formatDate(item.createdAt)}</span>
             </button>`;
-          }).join('');
+          });
+
+          if (seedCandidate) {
+            const seedIdx = currentMatches.length;
+            const activeCls = activeIndex === seedIdx ? 'bg-accent/15 dark:bg-accent/20' : 'hover:bg-accent/10';
+            rows.push(`
+              <button type="button" data-wiki-seed="1" class="w-full px-3 py-2.5 text-left flex items-center justify-between gap-2 text-xs border-t border-stone-100 dark:border-stone-800 transition-colors ${activeCls}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full border border-dashed border-accent shrink-0"></span>
+                  <span class="font-medium text-accent truncate">+ Create seed node "${escapeHtml(seedCandidate)}"</span>
+                </span>
+                <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">Write later</span>
+              </button>
+            `);
+          }
+
+          if (rows.length === 0) {
+            return '<div class="px-3 py-2.5 text-xs text-muted dark:text-darkmuted">Type a concept name to link or create a seed node.</div>';
+          }
+          return rows.join('');
+        }
+
+        function getTotalOptions() {
+          return currentMatches.length + (seedCandidate ? 1 : 0);
+        }
+
+        function chooseActive() {
+          if (activeIndex < currentMatches.length) {
+            insertSelection(getNoteLabel(currentMatches[activeIndex]), false);
+          } else if (seedCandidate) {
+            insertSelection(seedCandidate, true);
+          }
         }
 
         function renderMenu(preserveSearchFocus = false) {
@@ -1221,13 +1307,13 @@
             }
             menuEl.innerHTML = `
               <div class="px-3 py-2 border-b border-stone-200/80 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 flex items-center justify-between gap-2">
-                <span class="text-[11px] text-muted dark:text-darkmuted truncate">Link <strong class="text-accent">"${escapeHtml(aliasText)}"</strong> to note:</span>
+                <span class="text-[11px] text-muted dark:text-darkmuted truncate">Link <strong class="text-accent">"${escapeHtml(aliasText)}"</strong> to an existing note or new seed:</span>
                 <button type="button" data-alias-close="1" class="text-[11px] text-muted hover:text-ink dark:hover:text-darkink">Esc</button>
               </div>
               <div class="p-2 border-b border-stone-100 dark:border-stone-800">
-                <input type="text" class="alias-filter-input w-full px-2.5 py-1 text-xs rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-accent" value="${escapeHtml(aliasText)}" placeholder="Search note to link..." />
+                <input type="text" class="alias-filter-input w-full px-2.5 py-1 text-xs rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-accent" value="${escapeHtml(aliasText)}" placeholder="Search note or type new node title..." />
               </div>
-              <div class="alias-options-list max-h-48 overflow-y-auto">${renderOptionRows()}</div>
+              <div class="alias-options-list max-h-52 overflow-y-auto">${renderOptionRows()}</div>
             `;
             menuEl.classList.remove('hidden');
             const inp = menuEl.querySelector('.alias-filter-input');
@@ -1235,21 +1321,23 @@
               setTimeout(() => { inp.focus(); inp['select'](); }, 10);
               inp.addEventListener('input', () => {
                 currentMatches = filterNotes(inp.value);
+                seedCandidate = computeSeedOption(inp.value);
                 activeIndex = 0;
                 renderMenu(true);
               });
               inp.addEventListener('keydown', (evt) => {
+                const total = getTotalOptions();
                 if (evt.key === 'ArrowDown') {
                   evt.preventDefault();
-                  if (currentMatches.length) activeIndex = (activeIndex + 1) % currentMatches.length;
+                  if (total) activeIndex = (activeIndex + 1) % total;
                   renderMenu(true);
                 } else if (evt.key === 'ArrowUp') {
                   evt.preventDefault();
-                  if (currentMatches.length) activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+                  if (total) activeIndex = (activeIndex - 1 + total) % total;
                   renderMenu(true);
                 } else if (evt.key === 'Enter') {
                   evt.preventDefault();
-                  if (currentMatches[activeIndex]) insertSelection(getNoteLabel(currentMatches[activeIndex]));
+                  chooseActive();
                 } else if (evt.key === 'Escape') {
                   evt.preventDefault();
                   close();
@@ -1260,11 +1348,11 @@
             return;
           }
 
-          if (currentMatches.length === 0) {
+          if (getTotalOptions() === 0) {
             close();
             return;
           }
-          menuEl.innerHTML = `<div class="max-h-52 overflow-y-auto">${renderOptionRows()}</div>`;
+          menuEl.innerHTML = `<div class="max-h-56 overflow-y-auto">${renderOptionRows()}</div>`;
           menuEl.classList.remove('hidden');
         }
 
@@ -1278,13 +1366,8 @@
           if (query.includes(']]') || query.includes('\n') || query.includes('|')) { close(); return; }
 
           triggerStart = idx;
-          const q = query.trim().toLowerCase();
-          const excludeId = getExcludeId ? getExcludeId() : null;
-          currentMatches = state.posts
-            .filter(item => item['id'] !== excludeId)
-            .filter(item => !q || getNoteLabel(item).toLowerCase().includes(q) || (item.tags || []).some(t => t.includes(q)))
-            .slice(0, 7);
-
+          currentMatches = filterNotes(query);
+          seedCandidate = computeSeedOption(query);
           activeIndex = 0;
           renderMenu(false);
         }
@@ -1295,18 +1378,19 @@
           else update();
         });
         textarea.addEventListener('keydown', (evt) => {
-          if (aliasMode || menuEl.classList.contains('hidden') || currentMatches.length === 0) return;
+          const total = getTotalOptions();
+          if (aliasMode || menuEl.classList.contains('hidden') || total === 0) return;
           if (evt.key === 'ArrowDown') {
             evt.preventDefault();
-            activeIndex = (activeIndex + 1) % currentMatches.length;
+            activeIndex = (activeIndex + 1) % total;
             renderMenu(false);
           } else if (evt.key === 'ArrowUp') {
             evt.preventDefault();
-            activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+            activeIndex = (activeIndex - 1 + total) % total;
             renderMenu(false);
           } else if (evt.key === 'Enter' || evt.key === 'Tab') {
             evt.preventDefault();
-            insertSelection(getNoteLabel(currentMatches[activeIndex]));
+            chooseActive();
           } else if (evt.key === 'Escape') {
             evt.preventDefault();
             close();
@@ -1321,10 +1405,14 @@
             textarea.focus();
             return;
           }
+          if (evt['target'].closest('[data-wiki-seed]')) {
+            if (seedCandidate) insertSelection(seedCandidate, true);
+            return;
+          }
           const btn = evt['target'].closest('[data-wiki-opt]');
           if (!btn) return;
           const idx = Number(btn.dataset.wikiOpt);
-          if (currentMatches[idx]) insertSelection(getNoteLabel(currentMatches[idx]));
+          if (currentMatches[idx]) insertSelection(getNoteLabel(currentMatches[idx]), false);
         });
 
         return {
@@ -1339,6 +1427,7 @@
               aliasEnd = end;
               aliasText = textarea.value.slice(start, end);
               currentMatches = filterNotes(selected);
+              seedCandidate = computeSeedOption(selected);
               activeIndex = 0;
               renderMenu(false);
               return;
@@ -1518,13 +1607,39 @@
         if (found) {
           openNoteById(found['id'], true);
         } else if (isOwnerMode()) {
-          openComposer(null, '', 'thought', '', dest);
+          openComposer(null, '', 'thought', '', formatSeedTitle(dest));
         } else {
-          showToast(`"${dest}" hasn't been written yet`);
+          showToast(`"${dest}" is a seed note — coming soon`);
         }
       }
 
-      /* Interactive Force-Directed Graph */
+      /* Seeds Modal */
+      function openSeedsModal() {
+        const seeds = getUnwrittenSeeds();
+        if (seeds.length === 0) {
+          el.seedsModalList.innerHTML = '<p class="text-xs text-muted dark:text-darkmuted">All linked notes have been written!</p>';
+        } else {
+          el.seedsModalList.innerHTML = seeds['map'](s => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-darkbg border border-stone-200/80 dark:border-stone-800">
+              <div class="min-w-0">
+                <div class="font-serif text-sm font-medium text-ink dark:text-darkink truncate">${escapeHtml(s.title)}</div>
+                <div class="text-[11px] text-muted dark:text-darkmuted truncate">Mentioned in: ${escapeHtml(s.sources['map'](getNoteLabel).join(', '))}</div>
+              </div>
+              <button type="button" data-sprout-seed="${escapeHtml(s.title)}" class="shrink-0 px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90 transition-opacity">Write</button>
+            </div>
+          `).join('');
+        }
+        el.seedsModal.classList.remove('hidden');
+        el.seedsModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeSeedsModal() {
+        el.seedsModal.classList.add('hidden');
+        el.seedsModal.classList.remove('flex');
+      }
+
+      /* Interactive Force-Directed Graph (with hollow Seed Nodes!) */
       let graphNodes = [];
       let graphEdges = [];
       let graphAnimId = null;
@@ -1551,6 +1666,7 @@
           const node = {
             id: item['id'],
             entry: item,
+            isSeed: false,
             label: getNoteLabel(item),
             color: (CATEGORY_META[item.category] || CATEGORY_META.thought).color,
             x: old ? old.x : cx + Math.cos(angle) * radius + (Math.random() - 0.5) * 30,
@@ -1576,6 +1692,35 @@
                 graphEdges.push({ src: nodeMap[item['id']], dst: nodeMap[destEntry['id']], kind: 'wiki' });
                 nodeMap[item['id']].deg++;
                 nodeMap[destEntry['id']].deg++;
+              }
+            } else if (!destEntry) {
+              // Create or reuse a hollow Seed Node for this unwritten concept
+              const seedId = 'seed::' + normalizeKey(t);
+              if (!nodeMap[seedId]) {
+                const old = prevPos[seedId];
+                const parentNode = nodeMap[item['id']];
+                const seedNode = {
+                  id: seedId,
+                  entry: null,
+                  isSeed: true,
+                  seedTitle: t,
+                  label: t,
+                  color: '#A65D37',
+                  x: old ? old.x : parentNode.x + (Math.random() - 0.5) * 90,
+                  y: old ? old.y : parentNode.y + (Math.random() - 0.5) * 90,
+                  vx: 0,
+                  vy: 0,
+                  deg: 0,
+                };
+                nodeMap[seedId] = seedNode;
+                graphNodes.push(seedNode);
+              }
+              const key = [item['id'], seedId].sort().join('::') + '::seed';
+              if (!edgeKeys.has(key)) {
+                edgeKeys.add(key);
+                graphEdges.push({ src: nodeMap[item['id']], dst: nodeMap[seedId], kind: 'seed' });
+                nodeMap[item['id']].deg++;
+                nodeMap[seedId].deg++;
               }
             }
           });
@@ -1627,8 +1772,8 @@
           const dx = edge.dst.x - edge.src.x;
           const dy = edge.dst.y - edge.src.y;
           const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          const desired = edge.kind === 'wiki' ? 115 : 155;
-          const k = edge.kind === 'wiki' ? 0.018 : 0.006;
+          const desired = edge.kind === 'tag' ? 155 : 110;
+          const k = edge.kind === 'tag' ? 0.006 : 0.018;
           const f = (dist - desired) * k;
           const fx = (dx / dist) * f;
           const fy = (dy / dist) * f;
@@ -1678,18 +1823,19 @@
           const isLit = hoveredNode && (edge.src['id'] === hoveredNode['id'] || edge.dst['id'] === hoveredNode['id']);
           ctx.beginPath();
           if (edge.kind === 'tag') ctx.setLineDash([4, 4]);
+          else if (edge.kind === 'seed') ctx.setLineDash([2, 4]);
           else ctx.setLineDash([]);
           ctx.moveTo(edge.src.x, edge.src.y);
           ctx.lineTo(edge.dst.x, edge.dst.y);
           if (isLit) {
-            ctx.strokeStyle = edge.kind === 'wiki' ? '#A65D37' : (isDark ? 'rgba(234,231,225,0.45)' : 'rgba(28,27,25,0.35)');
-            ctx.lineWidth = edge.kind === 'wiki' ? 2.2 : 1.3;
+            ctx.strokeStyle = edge.kind === 'tag' ? (isDark ? 'rgba(234,231,225,0.45)' : 'rgba(28,27,25,0.35)') : '#A65D37';
+            ctx.lineWidth = edge.kind === 'wiki' ? 2.2 : 1.5;
           } else {
             const dim = hoveredNode ? 0.12 : 1;
-            ctx.strokeStyle = edge.kind === 'wiki'
-              ? (isDark ? `rgba(224,154,114,${0.5 * dim})` : `rgba(166,93,55,${0.48 * dim})`)
-              : (isDark ? `rgba(154,148,138,${0.25 * dim})` : `rgba(107,102,94,${0.22 * dim})`);
-            ctx.lineWidth = edge.kind === 'wiki' ? 1.6 : 1;
+            ctx.strokeStyle = edge.kind === 'tag'
+              ? (isDark ? `rgba(154,148,138,${0.25 * dim})` : `rgba(107,102,94,${0.22 * dim})`)
+              : (isDark ? `rgba(224,154,114,${0.48 * dim})` : `rgba(166,93,55,${0.46 * dim})`);
+            ctx.lineWidth = edge.kind === 'wiki' ? 1.6 : 1.2;
           }
           ctx.stroke();
         });
@@ -1702,15 +1848,25 @@
 
           ctx.beginPath();
           ctx.arc(n.x, n.y, hoveredNode === n ? r + 2.5 : r, 0, Math.PI * 2);
-          ctx.fillStyle = n.color;
-          ctx.fill();
-          ctx.lineWidth = hoveredNode === n ? 2.5 : 1.5;
-          ctx.strokeStyle = isDark ? '#1C1C1A' : '#FAF9F6';
-          ctx.stroke();
+          if (n.isSeed) {
+            ctx.fillStyle = isDark ? '#131312' : '#FAF9F6';
+            ctx.fill();
+            ctx.setLineDash([3, 2]);
+            ctx.lineWidth = hoveredNode === n ? 2.2 : 1.6;
+            ctx.strokeStyle = isDark ? '#E09A72' : '#A65D37';
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            ctx.fillStyle = n.color;
+            ctx.fill();
+            ctx.lineWidth = hoveredNode === n ? 2.5 : 1.5;
+            ctx.strokeStyle = isDark ? '#1C1C1A' : '#FAF9F6';
+            ctx.stroke();
+          }
 
           const shortLabel = n.label.length > 26 ? n.label.slice(0, 26) + '…' : n.label;
-          ctx.font = (hoveredNode === n ? '600 12px ' : '500 11px ') + 'Inter, system-ui, sans-serif';
-          ctx.fillStyle = isDark ? '#EAE7E1' : '#1C1B19';
+          ctx.font = (n.isSeed ? 'italic 500 11px ' : (hoveredNode === n ? '600 12px ' : '500 11px ')) + 'Inter, system-ui, sans-serif';
+          ctx.fillStyle = n.isSeed ? (isDark ? '#D98A5F' : '#8A5234') : (isDark ? '#EAE7E1' : '#1C1B19');
           ctx.textAlign = 'center';
           ctx.fillText(shortLabel, n.x, n.y + r + 15);
         });
@@ -1779,7 +1935,10 @@
         if (draggedNode) {
           const clicked = !dragMoved ? draggedNode : null;
           draggedNode = null;
-          if (clicked) openNoteById(clicked['id'], false);
+          if (clicked) {
+            if (clicked.isSeed) handleWikiLinkClick(clicked.seedTitle);
+            else openNoteById(clicked['id'], false);
+          }
         }
       });
 
@@ -1816,6 +1975,7 @@
         const total = state.posts.length;
         const totalLinks = countTotalConnections();
         const tags = getAllTags();
+        const seeds = getUnwrittenSeeds();
         el.statCount.textContent = `${total} ${total === 1 ? 'note' : 'notes'}`;
         el.statLinks.textContent = `${totalLinks} ${totalLinks === 1 ? 'connection' : 'connections'}`;
         el.statTopics.textContent = `${tags.length} ${tags.length === 1 ? 'topic' : 'topics'}`;
@@ -1825,6 +1985,9 @@
         } else {
           el.statUpdated.textContent = 'Ready for your first note';
         }
+
+        el.seedsBadgeBtn.classList.toggle('hidden', !(owner && seeds.length > 0));
+        el.seedsBadgeText.textContent = `${seeds.length} ${seeds.length === 1 ? 'seed' : 'seeds'} to write`;
 
         document.querySelectorAll('.cat-tab').forEach(btn => {
           const active = btn.dataset['cat'] === state.activeCategory;
@@ -1901,7 +2064,7 @@
         const meta = CATEGORY_META[entry.category] || CATEGORY_META.thought;
         const isLong = (entry.body || '').length > 360;
         const previewBody = isLong ? entry.body.slice(0, 340).trim() + '...' : entry.body;
-        const outLinks = getOutgoingLinks(entry).filter(l => l.entry);
+        const outLinks = getOutgoingLinks(entry);
         const backlinks = getBacklinks(entry);
         const connParts = [];
         if (outLinks.length) connParts.push(`${outLinks.length} ${outLinks.length === 1 ? 'link' : 'links'}`);
@@ -2087,8 +2250,8 @@
                       <span class="w-2 h-2 rounded-full" style="background:${(CATEGORY_META[o.entry.category] || CATEGORY_META.thought).color}"></span>
                       <span>${escapeHtml(getNoteLabel(o.entry))}</span>
                     </button>`
-                  : `<button type="button" data-wikilink="${escapeHtml(o.dest)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-stone-300 dark:border-stone-700 text-xs text-muted dark:text-darkmuted hover:text-accent transition-colors">
-                      <span>+ ${escapeHtml(o.dest)}</span>
+                  : `<button type="button" data-wikilink="${escapeHtml(o.dest)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-accent/60 text-xs text-accent hover:bg-accent/10 transition-colors">
+                      <span>+ Write "${escapeHtml(o.dest)}"</span>
                     </button>`
                 ).join('')}
               </div>
@@ -2273,7 +2436,6 @@
         el.wordCountIndicator.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
       }
 
-      /* Smart, cursor-preserving, toggleable Markdown formatting */
       function toggleInlineWrapper(ta, marker, placeholder) {
         const start = ta.selectionStart;
         const end = ta.selectionEnd;
@@ -2633,6 +2795,16 @@
 
       el.newPostBtn.addEventListener('click', () => openComposer());
 
+      el.seedsBadgeBtn.addEventListener('click', openSeedsModal);
+      document.getElementById('closeSeedsBtn').addEventListener('click', closeSeedsModal);
+      el.seedsModalList.addEventListener('click', (evt) => {
+        const btn = evt['target'].closest('[data-sprout-seed]');
+        if (!btn) return;
+        const seedTitle = btn.dataset.sproutSeed;
+        closeSeedsModal();
+        openComposer(null, '', 'thought', '', formatSeedTitle(seedTitle));
+      });
+
       /* Quick Capture Listeners */
       function clearQuickImage() {
         state.quickImageDataUrl = '';
@@ -2855,7 +3027,7 @@
         }
       });
 
-      /* Composer Editor Events (Shortcuts, List Auto-Continue, Focus-Preserving Toolbar) */
+      /* Composer Editor Events */
       document.getElementById('closeComposerBtn').addEventListener('click', closeComposer);
       document.getElementById('cancelComposerBtn').addEventListener('click', closeComposer);
       el.savePostBtn.addEventListener('click', savePostFromComposer);
@@ -3082,7 +3254,7 @@
 
       document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
 
-      [el.composerModal, el.settingsModal, el.publishModal, el.confirmModal, el.lightboxModal].forEach(modal => {
+      [el.composerModal, el.settingsModal, el.publishModal, el.confirmModal, el.lightboxModal, el.seedsModal].forEach(modal => {
         modal.addEventListener('click', (evt) => {
           if (evt['target'] === modal) {
             modal.classList.add('hidden');
@@ -3098,6 +3270,7 @@
           closePublish();
           closeConfirm();
           closeLightbox();
+          closeSeedsModal();
         }
       });
 
