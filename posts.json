@@ -9,7 +9,7 @@
       "id": "post-1796699997628-5suy",
       "title": "One practical advise to do Deep Work",
       "category": "thought",
-      "body": "**Clear your working memory of \"open loops\" before you start—not by finishing them, but by writing a concrete plan for each.\n**\nMost deep work fails not because of external notifications, but because of attention residue: the cognitive drag left behind when you switch away from an unfinished task. Even in a silent room with your phone turned off, your brain's monitoring system (driven by the Zeigarnik effect) keeps pinging you about unresolved obligations, quietly eating up the working memory you need for complex thought.\n\nResearch by psychologists E.J. Masicampo and Roy Baumeister shows you don't actually have to complete a task to silence those intrusive thoughts—you just have to formulate a specific plan for it. Once your brain registers a reliable, concrete next step, it stops treating the task as an active threat to remember.\n\nSpend two minutes right before a deep work session writing down every nagging task on your mind, paired with the exact time and first physical action you will take later (for example: \"Review the quarterly report — 3:00 PM, open the PDF and flag section two\"). When your brain trusts that every loose end is safely parked, it releases its grip, letting you drop into focus in minutes instead of fighting internal static for half an hour.",
+      "body": "**Clear your working memory of \"open loops\" before you start. You don't need to finish them, you just have to write a concrete plan for each.\n**\nMost deep work fails not because of external notifications, but because of attention residue: the cognitive drag left behind when you switch away from an unfinished task. Even in a silent room with your phone turned off, your brain's monitoring system (driven by the Zeigarnik effect) keeps pinging you about unresolved obligations, quietly eating up the working memory you need for complex thought.\n\nResearch by psychologists E.J. Masicampo and Roy Baumeister shows you don't actually have to complete a task to silence those intrusive thoughts—you just have to formulate a specific plan for it. Once your brain registers a reliable, concrete next step, it stops treating the task as an active threat to remember.\n\nSpend two minutes right before a deep work session writing down every nagging task on your mind, paired with the exact time and first physical action you will take later (for example: \"Review the quarterly report — 3:00 PM, open the PDF and flag section two\"). When your brain trusts that every loose end is safely parked, it releases its grip, letting you drop into focus in minutes instead of fighting internal static for half an hour.",
       "sourceTitle": "",
       "sourceUrl": "",
       "tags": [
@@ -223,5 +223,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-08T03:20:24.513Z"
+  "updatedAt": "2026-12-08T03:26:22.525Z"
 }
