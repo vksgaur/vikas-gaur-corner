@@ -180,7 +180,6 @@
 
     <!-- Notes View -->
     <section id="notesView">
-      <!-- Intro Header -->
       <div class="mb-7">
         <h1 id="siteTitle" class="font-serif-read text-3xl sm:text-4xl font-normal tracking-tight mb-2.5">Vikas Gaur's Corner</h1>
         <p id="siteBio" class="text-muted text-sm sm:text-base leading-relaxed max-w-2xl">A quiet corner of the internet for my thoughts, reading notes, half-formed ideas, and interesting things I don't want to lose.</p>
@@ -311,8 +310,6 @@
         </figure>
         <div id="readerBody" class="font-serif-read text-base sm:text-[17px] prose-body"></div>
         <div id="readerTags" class="mt-6 flex flex-wrap gap-1.5"></div>
-
-        <!-- Connected Thoughts -->
         <div id="readerConnections" class="mt-8 pt-6 border-t border-theme space-y-5"></div>
       </article>
     </div>
@@ -352,7 +349,6 @@
           </select>
         </div>
 
-        <!-- Formatting Toolbar -->
         <div id="edToolbar" class="flex flex-wrap items-center gap-1 pb-2 border-b border-theme text-xs">
           <button type="button" data-fmt="bold" class="fmt-btn px-2 py-1 rounded hover:subtle-bg font-bold" title="Bold (Cmd/Ctrl+B)">B</button>
           <button type="button" data-fmt="italic" class="fmt-btn px-2 py-1 rounded hover:subtle-bg italic" title="Italic (Cmd/Ctrl+I)">I</button>
@@ -368,7 +364,6 @@
           <button type="button" data-fmt="wikilink" class="fmt-btn px-2.5 py-1 rounded bg-accent-soft text-accent font-medium hover:opacity-90" title="Highlight a phrase or click to connect a note (Cmd/Ctrl+L)">[[ Link note</button>
         </div>
 
-        <!-- Editor & Preview Panes -->
         <div id="edPanes" class="grid grid-cols-1 gap-4">
           <div id="edWriteWrap" class="relative">
             <textarea id="edBody" rows="11" placeholder="Write freely... Highlight any phrase and press [[ Link note (or Cmd/Ctrl+L) to connect it to another note or create a seed concept." class="w-full font-serif-read text-base leading-relaxed bg-transparent outline-none resize-y min-h-[240px]"></textarea>
@@ -379,13 +374,11 @@
           </div>
         </div>
 
-        <!-- Live Related Notes Bar -->
         <div id="edRelatedBar" class="hidden rounded-xl subtle-bg px-3.5 py-2.5">
           <div class="text-[11px] font-medium text-muted mb-1.5">Related notes you've written (click + to link):</div>
           <div id="edRelatedList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Photo Attachment -->
         <div class="rounded-xl border border-theme p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="inline-flex items-center gap-1.5 text-xs text-muted hover:text-current cursor-pointer">
@@ -401,7 +394,6 @@
           </div>
         </div>
 
-        <!-- Tags & Optional Source -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="relative">
             <label class="block text-[11px] text-muted mb-1">Tags (comma separated)</label>
@@ -417,7 +409,6 @@
           </div>
         </div>
 
-        <!-- Footer Actions -->
         <div class="pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2">
           <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
             <input id="edPinned" type="checkbox" class="accent-current" />
@@ -567,7 +558,7 @@
 
       var wikiCtx = {
         textarea: null,
-        mode: 'bracket', // 'bracket' | 'alias'
+        mode: 'bracket',
         startIdx: 0,
         endIdx: 0,
         selectedText: '',
@@ -722,11 +713,11 @@
           if (p) state.posts = JSON.parse(p);
         } catch (e) {}
         try {
-          var s = localStorage.getItem([invalid URL]);
+          var s = localStorage.getItem(KEYS['site']);
           if (s) state['site'] = Object.assign({}, DEFAULT_SITE, JSON.parse(s));
         } catch (e) {}
         try {
-          var g = localStorage.getItem([invalid URL]);
+          var g = localStorage.getItem(KEYS['gh']);
           if (g) state['gh'] = Object.assign({ repo: 'vksgaur/vikas-gaur-corner', token: '' }, JSON.parse(g));
         } catch (e) {}
         var theme = localStorage.getItem(KEYS.theme);
@@ -736,7 +727,7 @@
 
       function saveLocal() {
         try { localStorage.setItem(KEYS.posts, JSON.stringify(state.posts)); } catch (e) {}
-        try { localStorage.setItem([invalid URL], JSON.stringify(state['site'])); } catch (e) {}
+        try { localStorage.setItem(KEYS['site'], JSON.stringify(state['site'])); } catch (e) {}
       }
 
       function updateOwnerMode() {
@@ -815,7 +806,6 @@
 
       function renderInline(str) {
         var out = escapeHtml(str);
-        // Wiki-links: [[Target|Alias]] or [[Target]]
         out = out.replace(/\[\[([^\[\]]+)\]\]/g, function (_, inner) {
           var pipe = inner.indexOf('|');
           var targetRaw = (pipe >= 0 ? inner.slice(0, pipe) : inner).trim();
@@ -827,15 +817,10 @@
           }
           return '<span class="wiki-link-seed" data-wiki-seed="' + escapeHtml(unescTarget) + '" title="Unwritten seed concept: ' + escapeHtml(unescTarget) + '">' + (displayRaw || targetRaw) + '</span>';
         });
-        // Markdown links [label](url)
         out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="ext-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-        // Inline code
         out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-        // Highlight
         out = out.replace(/==([^=]+)==/g, '<mark>$1</mark>');
-        // Bold
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        // Italic
         out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
         return out;
       }
@@ -867,7 +852,6 @@
         }
         $('siteStats').innerHTML = statsHtml;
 
-        // Seeds badge
         var seeds = getAllSeeds();
         var badge = $('seedsBadgeBtn');
         if (seeds.length > 0 && state['gh'].token) {
@@ -976,7 +960,6 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
-      // Reader & Connected Thoughts
       function getBacklinks(entry) {
         if (!entry.title) return [];
         var targetNorm = normalizeTitle(entry.title);
@@ -1075,7 +1058,6 @@
           return '<button class="text-xs px-2.5 py-1 rounded-full subtle-bg text-muted hover:text-current" data-reader-tag="' + escapeHtml(t) + '">#' + escapeHtml(t) + '</button>';
         }).join('');
 
-        // Connected Thoughts
         var backlinks = getBacklinks(entry);
         var outgoing = parseWikiLinks(entry.body);
         var related = getRelatedNotes(entry, 4);
@@ -1172,7 +1154,6 @@
         }
       }
 
-      // Composer & Upgraded Editor
       function openComposer(opts) {
         opts = opts || {};
         state.editingId = opts.editId || null;
@@ -1273,7 +1254,6 @@
         if (state.edMode !== 'write') {
           $('edPreview').innerHTML = renderMarkdown(body);
         }
-        // Draft auto-save for new notes
         if (!state.editingId) {
           var draftObj = {
             title: $('edTitle').value,
@@ -1314,7 +1294,6 @@
         }).join('');
       }
 
-      // Scroll-preserving textarea replacement (keeps Undo & prevents jumping)
       function replaceTextareaRange(ta, start, end, text, selectStart, selectEnd) {
         var scrollTop = ta.scrollTop;
         ta.focus();
@@ -1382,7 +1361,6 @@
         }
       }
 
-      // Wiki-Link, Alias & Seed Picker
       function openWikiPicker(ta, mode) {
         wikiCtx.textarea = ta;
         wikiCtx.mode = mode;
@@ -1417,7 +1395,6 @@
             picker.classList.remove('hidden');
             renderWikiPickerItems(query);
           } else {
-            // Triggered from button with no selection
             replaceTextareaRange(ta, pos, pos, '[[', pos + 2, pos + 2);
             wikiCtx.startIdx = pos;
             wikiCtx.endIdx = pos + 2;
@@ -1443,12 +1420,12 @@
           var t = getNoteDisplayTitle(p).toLowerCase();
           return !qLow || t.indexOf(qLow) !== -1;
         }).slice(0, 8)['map'](function (p) {
-          return { type: 'note', title: getNoteDisplayTitle(p), cat: (CAT_META[p.category] || CAT_META.thought).label };
+          return { type: 'note', title: getNoteDisplayTitle(p), catLabel: (CAT_META[p.category] || CAT_META.thought).label };
         });
 
         var exactExists = state.posts.some(function (p) { return normalizeTitle(p.title) === normalizeTitle(q); });
         if (q && !exactExists) {
-          matches.push({ type: 'seed', title: titleCaseSeed(q), cat: 'Seed' });
+          matches.push({ type: 'seed', title: titleCaseSeed(q), catLabel: 'Seed' });
         }
 
         wikiCtx.items = matches;
@@ -1469,7 +1446,7 @@
           }
           return '<button type="button" data-wiki-idx="' + idx + '" class="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:subtle-bg ' + activeCls + '">'
             + '<span class="truncate font-medium">' + escapeHtml(item.title) + '</span>'
-            + '<span class="text-[10px] text-muted shrink-0">' + escapeHtml([invalid URL]) + '</span>'
+            + '<span class="text-[10px] text-muted shrink-0">' + escapeHtml(item.catLabel) + '</span>'
             + '</button>';
         }).join('');
       }
@@ -1496,7 +1473,6 @@
         hideWikiPicker();
       }
 
-      // Tag Auto-Suggestion
       function renderTagSuggest() {
         var input = $('postTags');
         var val = input.value;
@@ -1546,7 +1522,6 @@
         hideTagSuggest();
       }
 
-      // Image Compression
       function compressImage(file, cb) {
         var reader = new FileReader();
         reader.onload = function (ev) {
@@ -1569,7 +1544,6 @@
         reader.readAsDataURL(file);
       }
 
-      // GitHub API Helpers
       function toBase64Utf8(str) {
         var bytes = new TextEncoder().encode(str);
         var bin = '';
@@ -1639,7 +1613,6 @@
           .catch(function () { return false; });
       }
 
-      // Save / Delete / Pin
       function saveComposerNote() {
         var title = $('edTitle').value.trim();
         var body = $('edBody').value.trim();
@@ -1710,7 +1683,6 @@
         });
       }
 
-      // Graph View (Force-Directed Canvas)
       var graphAnim = null;
       var graphNodes = [];
       var graphEdges = [];
@@ -1766,8 +1738,7 @@
           graphNodes.push(n);
         });
 
-        // Seeds
-        getAllSeeds().forEach(function (s, i) {
+        getAllSeeds().forEach(function (s) {
           var id = 'seed:' + s.key;
           var n = {
             id: id,
@@ -1783,7 +1754,6 @@
           graphNodes.push(n);
         });
 
-        // Wiki-link edges
         var edgeSet = {};
         state.posts.forEach(function (p) {
           parseWikiLinks(p.body).forEach(function (lk) {
@@ -1801,7 +1771,6 @@
           });
         });
 
-        // Shared tag edges
         if (showTags) {
           for (var i = 0; i < state.posts.length; i++) {
             for (var j = i + 1; j < state.posts.length; j++) {
@@ -1824,7 +1793,6 @@
 
         function step() {
           ticks++;
-          // Repulsion
           for (var i = 0; i < graphNodes.length; i++) {
             for (var j = i + 1; j < graphNodes.length; j++) {
               var a = graphNodes[i], b = graphNodes[j];
@@ -1836,7 +1804,6 @@
               b.vx += fx; b.vy += fy;
             }
           }
-          // Attraction along edges
           graphEdges.forEach(function (e) {
             var dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
             var dist = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -1847,7 +1814,6 @@
             e.a.vx += fx; e.a.vy += fy;
             e.b.vx -= fx; e.b.vy -= fy;
           });
-          // Center gravity & damping
           graphNodes.forEach(function (n) {
             if (n === graphDrag) return;
             n.vx += (W / 2 - n.x) * 0.004;
@@ -1857,7 +1823,6 @@
             n.y = Math.max(24, Math.min(H - 24, n.y + n.vy));
           });
 
-          // Draw
           ctx.clearRect(0, 0, W, H);
           var isDark = document.documentElement.classList.contains('dark');
           var textColor = isDark ? '#EDEBE6' : '#1C1B19';
@@ -1939,7 +1904,6 @@
         return null;
       }
 
-      // Wire up events
       function bindEvents() {
         $('brandBtn').addEventListener('click', function () {
           state.filterCat = 'all';
@@ -1963,7 +1927,6 @@
 
         $('openWriteBtn').addEventListener('click', function () { openComposer(); });
 
-        // Quick Capture
         $('quickExpandBtn').addEventListener('click', function () {
           openComposer({ initialBody: $('quickBody').value, category: $('quickCategory').value });
           $('quickBody').value = '';
@@ -1992,7 +1955,6 @@
           }).catch(function () { showToast('Saved locally, GitHub sync failed.'); });
         });
 
-        // Category & Tag filters
         $('categoryTabs').addEventListener('click', function (e) {
           var btn = e['target'].closest('.cat-tab');
           if (!btn) return;
@@ -2013,13 +1975,11 @@
           renderPosts();
         });
 
-        // Feed clicks
         $('postsList').addEventListener('click', function (e) {
           var card = e['target'].closest('[data-open-id]');
           if (card) openReader(card.dataset.openId);
         });
 
-        // Reader Modal actions
         $('readerCloseBtn').addEventListener('click', function () { closeReader(); });
         $('readerModal').addEventListener('click', function (e) {
           if (e['target'] === $('readerModal')) closeReader();
@@ -2075,7 +2035,6 @@
           $('lightboxModal').classList.add('hidden');
         });
 
-        // Reader body & connections clicks (wiki-links, seeds, tags, quick-link)
         $('readerModal').addEventListener('click', function (e) {
           var wiki = e['target'].closest('[data-wiki-target]');
           if (wiki) {
@@ -2123,7 +2082,6 @@
           }
         });
 
-        // Composer toolbar (mousedown preventDefault preserves cursor & scroll)
         $('edToolbar').addEventListener('mousedown', function (e) {
           var btn = e['target'].closest('[data-fmt]');
           if (!btn) return;
@@ -2144,7 +2102,6 @@
         $('edCancelBtn').addEventListener('click', closeComposer);
         $('edSaveBtn').addEventListener('click', saveComposerNote);
 
-        // Editor input, shortcuts, smart lists & [[ autocomplete
         ['edBody', 'quickBody'].forEach(function (taId) {
           var ta = $(taId);
           ta.addEventListener('input', function () {
@@ -2178,7 +2135,6 @@
               if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); applyFormat('link'); return; }
               if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); applyFormat('wikilink'); return; }
               if (mod && e.key === 'Enter') { e.preventDefault(); saveComposerNote(); return; }
-              // Smart list continuation
               if (e.key === 'Enter' && !e.shiftKey) {
                 var pos = ta.selectionStart;
                 var lineStart = ta.value.lastIndexOf('\n', pos - 1) + 1;
@@ -2214,7 +2170,6 @@
           replaceTextareaRange(ta, ta.selectionStart, ta.selectionEnd, ins, ta.selectionStart + ins.length, ta.selectionStart + ins.length);
         });
 
-        // Photo input
         $('edPhotoInput').addEventListener('change', function (e) {
           var file = e['target'].files && e['target'].files[0];
           if (!file) return;
@@ -2231,7 +2186,6 @@
           updatePhotoPreview();
         });
 
-        // Wiki Picker interactions
         $('wikiPickerClose').addEventListener('click', hideWikiPicker);
         $('wikiPickerSearch').addEventListener('input', function (e) {
           wikiCtx.activeIdx = 0;
@@ -2250,7 +2204,6 @@
           chooseWikiItem(parseInt(btn.dataset.wikiIdx, 10));
         });
 
-        // Tag Auto-Suggestion interactions
         $('postTags').addEventListener('focus', renderTagSuggest);
         $('postTags').addEventListener('input', function () { tagSuggestIdx = 0; renderTagSuggest(); });
         $('postTags').addEventListener('blur', function () { setTimeout(hideTagSuggest, 150); });
@@ -2275,7 +2228,6 @@
           applySuggestedTag(btn.dataset.suggestTag);
         });
 
-        // Seeds Modal
         $('seedsBadgeBtn').addEventListener('click', function () {
           var seeds = getAllSeeds();
           var list = $('seedsModalList');
@@ -2301,7 +2253,6 @@
           openComposer({ seedTitle: btn.dataset.writeSeed });
         });
 
-        // Sync Modal & Owner Lock
         function openSyncModal() {
           $('ghRepo').value = state['gh'].repo || 'vksgaur/vikas-gaur-corner';
           $('ghToken').value = state['gh'].token || '';
@@ -2314,7 +2265,7 @@
         $('ghSaveBtn').addEventListener('click', function () {
           state['gh'].repo = $('ghRepo').value.trim() || 'vksgaur/vikas-gaur-corner';
           state['gh'].token = $('ghToken').value.trim();
-          localStorage.setItem([invalid URL], JSON.stringify(state['gh']));
+          localStorage.setItem(KEYS['gh'], JSON.stringify(state['gh']));
           updateOwnerMode();
           renderAll();
           if (state['gh'].token) {
@@ -2337,14 +2288,13 @@
         });
         $('ghDisconnectBtn').addEventListener('click', function () {
           state['gh'].token = '';
-          localStorage.setItem([invalid URL], JSON.stringify(state['gh']));
+          localStorage.setItem(KEYS['gh'], JSON.stringify(state['gh']));
           updateOwnerMode();
           renderAll();
           $('syncModal').classList.add('hidden');
           showToast('Switched to Reader mode');
         });
 
-        // Site Settings Modal
         $('settingsBtn').addEventListener('click', function () {
           $('setTitle').value = state['site'].title;
           $('setAuthor').value = state['site']['author'];
@@ -2365,7 +2315,6 @@
           });
         });
 
-        // Exports
         function triggerDownload(filename, content, mime) {
           var blob = new Blob([content], { type: mime });
           var url = URL.createObjectURL(blob);
@@ -2387,17 +2336,16 @@
           triggerDownload('vikas-gaur-garden.' + 'md', md, 'text/markdown');
         });
 
-        // Graph Canvas interactions
         var canvas = $('graphCanvas');
         var dragged = false;
         canvas.addEventListener('mousedown', function (e) {
           var r = canvas.getBoundingClientRect();
-          var n = hitGraphNode(e.clientX - r.left, e.clientY - [invalid URL]);
+          var n = hitGraphNode(e.clientX - r.left, e.clientY - r['top']);
           if (n) { graphDrag = n; dragged = false; if (!graphAnim) renderGraph(); }
         });
         canvas.addEventListener('mousemove', function (e) {
           var r = canvas.getBoundingClientRect();
-          var x = e.clientX - r.left, y = e.clientY - [invalid URL];
+          var x = e.clientX - r.left, y = e.clientY - r['top'];
           if (graphDrag) {
             graphDrag.x = x; graphDrag.y = y; graphDrag.vx = 0; graphDrag.vy = 0;
             dragged = true;
@@ -2434,11 +2382,9 @@
           }
         });
 
-        // Hash routing (Browser Back/Forward & shared URLs)
         window.addEventListener('hashchange', applyHashRoute);
       }
 
-      // Boot
       loadLocal();
       bindEvents();
       renderAll();
