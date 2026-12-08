@@ -159,9 +159,9 @@
 
     <section id="quickCaptureSection" class="hidden mb-8">
       <div class="relative rounded-2xl bg-white dark:bg-darkcard border border-stone-200/90 dark:border-stone-800 p-3.5 sm:p-4 shadow-sm focus-within:border-accent/60 transition-colors">
-        <textarea id="quickNoteInput" rows="2" placeholder="Jot down a thought, feeling, or reading note... Type [[ to link an existing note" class="w-full bg-transparent text-sm sm:text-base text-ink dark:text-darkink placeholder:text-stone-400 dark:placeholder:text-stone-500 resize-none focus:outline-none leading-relaxed"></textarea>
+        <textarea id="quickNoteInput" rows="2" placeholder="Jot down a thought, feeling, or reading note... Highlight a phrase and click Link note, or type [[" class="w-full bg-transparent text-sm sm:text-base text-ink dark:text-darkink placeholder:text-stone-400 dark:placeholder:text-stone-500 resize-none focus:outline-none leading-relaxed"></textarea>
 
-        <div id="quickLinkMenu" class="hidden mt-1.5 rounded-xl bg-paper dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-lg overflow-hidden max-h-52 overflow-y-auto z-20"></div>
+        <div id="quickLinkMenu" class="hidden mt-1.5 rounded-xl bg-paper dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-lg overflow-hidden z-20"></div>
 
         <div id="quickRelatedBar" class="hidden mt-2.5 pt-2.5 border-t border-dashed border-stone-200/80 dark:border-stone-800">
           <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted dark:text-darkmuted mb-1.5">
@@ -184,7 +184,7 @@
               <option value="idea">Idea</option>
               <option value="find">Interesting Find</option>
             </select>
-            <button id="quickInsertLinkBtn" type="button" title="Link an existing note" class="inline-flex items-center gap-1 text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+            <button id="quickInsertLinkBtn" type="button" title="Link highlighted phrase or insert note link" class="inline-flex items-center gap-1 text-xs text-muted dark:text-darkmuted hover:text-ink dark:hover:text-darkink px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
               <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
               <span>Link note</span>
             </button>
@@ -298,7 +298,7 @@
     </div>
   </footer>
 
-  <!-- Upgraded Distraction-Free Composer Modal -->
+  <!-- Composer Modal -->
   <div id="composerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/50 backdrop-blur-xs">
     <div id="composerDialog" class="bg-paper dark:bg-darkcard w-full max-w-3xl max-h-[94vh] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
       <div class="px-5 py-3 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-2">
@@ -339,7 +339,6 @@
 
         <input id="postTitle" type="text" placeholder="Note title (makes linking with [[Title]] effortless)" class="w-full bg-transparent font-serif text-xl sm:text-2xl text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none" />
 
-        <!-- Enhanced Formatting Toolbar (mousedown preventDefault preserves cursor & selection!) -->
         <div id="formatToolbar" class="flex items-center gap-0.5 py-1.5 border-y border-stone-200/70 dark:border-stone-800 flex-wrap">
           <button type="button" data-fmt="bold" title="Bold (Cmd/Ctrl+B)" class="fmt-btn px-2 py-1 rounded text-xs font-bold text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">B</button>
           <button type="button" data-fmt="italic" title="Italic (Cmd/Ctrl+I)" class="fmt-btn px-2 py-1 rounded text-xs italic font-serif text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">I</button>
@@ -351,17 +350,16 @@
           <button type="button" data-fmt="numlist" title="Numbered list" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">1. List</button>
           <button type="button" data-fmt="link" title="Web Link (Cmd/Ctrl+K)" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">Link</button>
           <button type="button" data-fmt="divider" title="Section divider" class="fmt-btn px-2 py-1 rounded text-xs text-muted hover:text-ink dark:hover:text-darkink hover:bg-stone-200/60 dark:hover:bg-stone-800">&mdash;</button>
-          <button type="button" id="composerInsertWikiBtn" title="Link another note with [[" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
+          <button type="button" id="composerInsertWikiBtn" title="Highlight a word and click to link it to another note (Cmd/Ctrl+L)" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 transition-colors">
             <i data-lucide="link-2" class="w-3 h-3"></i>
             <span>[[ Link note</span>
           </button>
         </div>
 
-        <!-- Writing + Live Preview Container -->
         <div id="editorGrid" class="grid grid-cols-1 gap-4">
           <div id="editorWriteWrap" class="relative">
-            <textarea id="postBody" rows="10" placeholder="Write freely... Select any text and press Cmd/Ctrl+B to bold, or type [[ to link an older thought." class="w-full bg-white/70 dark:bg-darkbg/70 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3.5 text-[15px] sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none focus:border-accent/60 resize-y min-h-[220px]"></textarea>
-            <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden max-h-52 overflow-y-auto z-30"></div>
+            <textarea id="postBody" rows="10" placeholder="Write freely... Highlight any phrase (like 'George Orwell') and click [[ Link note (or Cmd/Ctrl+L) to link it without replacing your wording." class="w-full bg-white/70 dark:bg-darkbg/70 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3.5 text-[15px] sm:text-base leading-relaxed text-ink dark:text-darkink placeholder:text-stone-400 focus:outline-none focus:border-accent/60 resize-y min-h-[220px]"></textarea>
+            <div id="composerLinkMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden z-30"></div>
           </div>
 
           <div id="postPreview" class="hidden min-h-[220px] max-h-[420px] overflow-y-auto p-4 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 prose-body font-serif text-base"></div>
@@ -401,9 +399,11 @@
           </div>
         </div>
 
-        <div>
-          <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated)</label>
-          <input id="postTags" type="text" placeholder="books, philosophy, reflection, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+        <!-- Tags Input with Auto-Suggestion Dropdown -->
+        <div class="relative">
+          <label for="postTags" class="block text-[11px] font-medium text-muted dark:text-darkmuted mb-1">Tags (comma separated — existing tags auto-suggest as you type)</label>
+          <input id="postTags" type="text" autocomplete="off" placeholder="books, literature, philosophy, habits" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-accent" />
+          <div id="tagSuggestMenu" class="hidden mt-1 rounded-xl bg-white dark:bg-darkbg border border-stone-200 dark:border-stone-700 shadow-xl overflow-hidden max-h-48 overflow-y-auto z-30"></div>
         </div>
       </form>
 
@@ -582,7 +582,7 @@
           id: 'welcome-1',
           title: "Welcome to Vikas Gaur's Corner",
           category: 'thought',
-          body: "A quiet digital garden to keep my thoughts, reading notes, ideas, and memories in one place I own.\n\nInstead of letting notes sit in isolation, I can connect them using [[Notes on slow reading]] or explore how ideas link together in the Graph view.",
+          body: "A quiet digital garden to keep my thoughts, reading notes, ideas, and memories in one place I own.\n\nInstead of letting notes sit in isolation, I can connect them using [[Notes on slow reading|slow reading]] or explore how ideas link together in the Graph view.",
           sourceTitle: '',
           sourceUrl: '',
           tags: ['welcome', 'garden'],
@@ -647,7 +647,7 @@
         activeView: 'stream',
         readingPostId: null,
         navStack: [],
-        editorMode: 'write', // 'write' | 'split' | 'preview'
+        editorMode: 'write',
         editorExpanded: false,
         pendingConfirmAction: null,
         gh: loadStorage(STORAGE_KEY_GH, { repo: '', token: '' }),
@@ -731,6 +731,7 @@
         edSourceTitle: document.getElementById('postSourceTitle'),
         edSourceUrl: document.getElementById('postSourceUrl'),
         edTags: document.getElementById('postTags'),
+        tagSuggestMenu: document.getElementById('tagSuggestMenu'),
         wordCountIndicator: document.getElementById('wordCountIndicator'),
         savePostBtn: document.getElementById('savePostBtn'),
         settingsModal: document.getElementById('settingsModal'),
@@ -793,10 +794,17 @@
         return Boolean(cfg && cfg.repo && cfg.token);
       }
 
+      function stripWikiMarkup(str) {
+        return String(str || '').replace(/\[\[([^\[\]]+)\]\]/g, (_, inner) => {
+          const parts = inner.split('|');
+          return (parts[1] || parts[0]).trim();
+        });
+      }
+
       function getNoteLabel(entry) {
         if (!entry) return '';
         if (entry.title && entry.title.trim()) return entry.title.trim();
-        const plain = (entry.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/[*_`>#=-]/g, '').trim();
+        const plain = stripWikiMarkup(entry.body || '').replace(/[*_`>#=-]/g, '').trim();
         if (!plain) return 'Untitled note';
         const firstLine = plain.split('\n')[0].trim();
         return firstLine.length > 48 ? firstLine.slice(0, 48).trim() + '…' : firstLine;
@@ -844,7 +852,7 @@
           if (matched) {
             const lines = (item.body || '').split('\n').filter(Boolean);
             const matchLine = lines.find(line => line.toLowerCase().includes('[[' + matched.toLowerCase())) || lines[0] || '';
-            const snippet = matchLine.replace(/\[\[([^\]]+)\]\]/g, '$1').trim();
+            const snippet = stripWikiMarkup(matchLine).trim();
             results.push({
               entry: item,
               snippet: snippet.length > 140 ? snippet.slice(0, 140).trim() + '…' : snippet,
@@ -855,9 +863,8 @@
       }
 
       function extractKeywords(text) {
-        return String(text || '')
+        return stripWikiMarkup(text || '')
           .toLowerCase()
-          .replace(/\[\[([^\]]+)\]\]/g, ' $1 ')
           .replace(/[^a-z0-9\s-]/g, ' ')
           .split(/\s+/)
           .filter(w => w.length >= 4 && !STOP_WORDS.has(w));
@@ -919,7 +926,7 @@
         return count;
       }
 
-      /* Rich Markdown + Obsidian Highlight & Wiki-Link Renderer */
+      /* Rich Markdown + Obsidian Highlight & Aliased Wiki-Link Renderer */
       function renderMarkdown(raw) {
         const text = escapeHtml(raw || '').trim();
         if (!text) return '';
@@ -1128,35 +1135,69 @@
         ta.dispatchEvent(new Event('input'));
       }
 
+      /* Wiki-Link Autocomplete + Selected-Word Alias Linker ([[Full Title|Selected Word]]) */
       function createWikiAutocomplete(textarea, menuEl, getExcludeId) {
         let activeIndex = 0;
         let currentMatches = [];
         let triggerStart = -1;
+        let aliasMode = false;
+        let aliasStart = -1;
+        let aliasEnd = -1;
+        let aliasText = '';
 
         function close() {
           menuEl.classList.add('hidden');
           menuEl.innerHTML = '';
           currentMatches = [];
           triggerStart = -1;
+          aliasMode = false;
+          aliasStart = -1;
+          aliasEnd = -1;
+          aliasText = '';
           activeIndex = 0;
         }
 
-        function insertSelection(label) {
+        function insertSelection(noteTitle) {
+          if (aliasMode && aliasStart !== -1) {
+            const cleanTitle = noteTitle.trim();
+            const cleanAlias = aliasText.trim();
+            const inserted = normalizeKey(cleanTitle) === normalizeKey(cleanAlias)
+              ? `[[${cleanTitle}]]`
+              : `[[${cleanTitle}|${cleanAlias}]]`;
+            const s = aliasStart;
+            const e = aliasEnd;
+            close();
+            replaceTextareaRange(textarea, s, e, inserted);
+            return;
+          }
           if (triggerStart === -1) return;
           const pos = textarea.selectionStart;
           const after = textarea.value.slice(pos);
           const endPos = after.startsWith(']]') ? pos + 2 : pos;
-          const inserted = `[[${label}]]`;
+          const inserted = `[[${noteTitle}]]`;
+          const s = triggerStart;
           close();
-          replaceTextareaRange(textarea, triggerStart, endPos, inserted);
+          replaceTextareaRange(textarea, s, endPos, inserted);
         }
 
-        function renderMenu() {
+        function filterNotes(qStr) {
+          const q = (qStr || '').trim().toLowerCase();
+          const excludeId = getExcludeId ? getExcludeId() : null;
+          const all = state.posts.filter(item => item['id'] !== excludeId);
+          if (!q) return all.slice(0, 8);
+          const matched = all.filter(item =>
+            getNoteLabel(item).toLowerCase().includes(q) ||
+            (item.body || '').toLowerCase().includes(q) ||
+            (item.tags || []).some(t => t.includes(q))
+          );
+          return (matched.length > 0 ? matched : all).slice(0, 8);
+        }
+
+        function renderOptionRows() {
           if (currentMatches.length === 0) {
-            close();
-            return;
+            return '<div class="px-3 py-2.5 text-xs text-muted dark:text-darkmuted">No matching notes yet.</div>';
           }
-          menuEl.innerHTML = currentMatches['map']((item, i) => {
+          return currentMatches['map']((item, i) => {
             const label = getNoteLabel(item);
             const meta = CATEGORY_META[item.category] || CATEGORY_META.thought;
             const activeCls = i === activeIndex ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
@@ -1168,16 +1209,73 @@
               <span class="text-[10px] text-muted dark:text-darkmuted shrink-0">${formatDate(item.createdAt)}</span>
             </button>`;
           }).join('');
+        }
+
+        function renderMenu(preserveSearchFocus = false) {
+          if (aliasMode) {
+            const existingInput = menuEl.querySelector('.alias-filter-input');
+            if (preserveSearchFocus && existingInput) {
+              const listBox = menuEl.querySelector('.alias-options-list');
+              if (listBox) listBox.innerHTML = renderOptionRows();
+              return;
+            }
+            menuEl.innerHTML = `
+              <div class="px-3 py-2 border-b border-stone-200/80 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-muted dark:text-darkmuted truncate">Link <strong class="text-accent">"${escapeHtml(aliasText)}"</strong> to note:</span>
+                <button type="button" data-alias-close="1" class="text-[11px] text-muted hover:text-ink dark:hover:text-darkink">Esc</button>
+              </div>
+              <div class="p-2 border-b border-stone-100 dark:border-stone-800">
+                <input type="text" class="alias-filter-input w-full px-2.5 py-1 text-xs rounded-lg bg-paper dark:bg-darkcard border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-accent" value="${escapeHtml(aliasText)}" placeholder="Search note to link..." />
+              </div>
+              <div class="alias-options-list max-h-48 overflow-y-auto">${renderOptionRows()}</div>
+            `;
+            menuEl.classList.remove('hidden');
+            const inp = menuEl.querySelector('.alias-filter-input');
+            if (inp) {
+              setTimeout(() => { inp.focus(); inp['select'](); }, 10);
+              inp.addEventListener('input', () => {
+                currentMatches = filterNotes(inp.value);
+                activeIndex = 0;
+                renderMenu(true);
+              });
+              inp.addEventListener('keydown', (evt) => {
+                if (evt.key === 'ArrowDown') {
+                  evt.preventDefault();
+                  if (currentMatches.length) activeIndex = (activeIndex + 1) % currentMatches.length;
+                  renderMenu(true);
+                } else if (evt.key === 'ArrowUp') {
+                  evt.preventDefault();
+                  if (currentMatches.length) activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
+                  renderMenu(true);
+                } else if (evt.key === 'Enter') {
+                  evt.preventDefault();
+                  if (currentMatches[activeIndex]) insertSelection(getNoteLabel(currentMatches[activeIndex]));
+                } else if (evt.key === 'Escape') {
+                  evt.preventDefault();
+                  close();
+                  textarea.focus();
+                }
+              });
+            }
+            return;
+          }
+
+          if (currentMatches.length === 0) {
+            close();
+            return;
+          }
+          menuEl.innerHTML = `<div class="max-h-52 overflow-y-auto">${renderOptionRows()}</div>`;
           menuEl.classList.remove('hidden');
         }
 
         function update() {
+          if (aliasMode) return;
           const pos = textarea.selectionStart;
           const upToCursor = textarea.value.slice(0, pos);
           const idx = upToCursor.lastIndexOf('[[');
           if (idx === -1) { close(); return; }
           const query = upToCursor.slice(idx + 2);
-          if (query.includes(']]') || query.includes('\n')) { close(); return; }
+          if (query.includes(']]') || query.includes('\n') || query.includes('|')) { close(); return; }
 
           triggerStart = idx;
           const q = query.trim().toLowerCase();
@@ -1188,21 +1286,24 @@
             .slice(0, 7);
 
           activeIndex = 0;
-          renderMenu();
+          renderMenu(false);
         }
 
         textarea.addEventListener('input', update);
-        textarea.addEventListener('click', update);
+        textarea.addEventListener('click', () => {
+          if (aliasMode) close();
+          else update();
+        });
         textarea.addEventListener('keydown', (evt) => {
-          if (menuEl.classList.contains('hidden') || currentMatches.length === 0) return;
+          if (aliasMode || menuEl.classList.contains('hidden') || currentMatches.length === 0) return;
           if (evt.key === 'ArrowDown') {
             evt.preventDefault();
             activeIndex = (activeIndex + 1) % currentMatches.length;
-            renderMenu();
+            renderMenu(false);
           } else if (evt.key === 'ArrowUp') {
             evt.preventDefault();
             activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
-            renderMenu();
+            renderMenu(false);
           } else if (evt.key === 'Enter' || evt.key === 'Tab') {
             evt.preventDefault();
             insertSelection(getNoteLabel(currentMatches[activeIndex]));
@@ -1213,7 +1314,13 @@
         });
 
         menuEl.addEventListener('mousedown', (evt) => {
+          if (evt['target'].closest('.alias-filter-input')) return;
           evt.preventDefault();
+          if (evt['target'].closest('[data-alias-close]')) {
+            close();
+            textarea.focus();
+            return;
+          }
           const btn = evt['target'].closest('[data-wiki-opt]');
           if (!btn) return;
           const idx = Number(btn.dataset.wikiOpt);
@@ -1223,10 +1330,23 @@
         return {
           close,
           triggerNow() {
-            const pos = textarea.selectionStart;
-            const before = textarea.value.slice(0, pos);
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selected = textarea.value.slice(start, end).trim();
+            if (selected && !selected.includes('\n')) {
+              aliasMode = true;
+              aliasStart = start;
+              aliasEnd = end;
+              aliasText = textarea.value.slice(start, end);
+              currentMatches = filterNotes(selected);
+              activeIndex = 0;
+              renderMenu(false);
+              return;
+            }
+            aliasMode = false;
+            const before = textarea.value.slice(0, start);
             const spacer = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
-            replaceTextareaRange(textarea, pos, pos, spacer + '[[');
+            replaceTextareaRange(textarea, start, end, spacer + '[[');
             update();
           }
         };
@@ -1234,6 +1354,103 @@
 
       const quickAuto = createWikiAutocomplete(el.quickNoteInput, el.quickLinkMenu, () => null);
       const composerAuto = createWikiAutocomplete(el.edBody, el.composerLinkMenu, () => el.editPostId.value || null);
+
+      /* Tag Auto-Suggestion Controller for #postTags */
+      let tagMatches = [];
+      let activeTagIdx = 0;
+
+      function closeTagMenu() {
+        el.tagSuggestMenu.classList.add('hidden');
+        el.tagSuggestMenu.innerHTML = '';
+        tagMatches = [];
+        activeTagIdx = 0;
+      }
+
+      function getTagInputParts() {
+        const val = el.edTags.value;
+        const lastComma = val.lastIndexOf(',');
+        const before = lastComma === -1 ? '' : val.slice(0, lastComma + 1);
+        const current = (lastComma === -1 ? val : val.slice(lastComma + 1)).trim().toLowerCase().replace(/^#/, '');
+        const alreadyUsed = new Set(
+          before.split(',')['map'](t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean)
+        );
+        return { before, current, alreadyUsed };
+      }
+
+      function applyTagSuggestion(tagName) {
+        const { before } = getTagInputParts();
+        const prefix = before.trim() ? before.trimEnd() + ' ' : '';
+        el.edTags.value = prefix + tagName + ', ';
+        el.edTags.focus();
+        closeTagMenu();
+        updateComposerRelated();
+        scheduleDraftSave();
+      }
+
+      function renderTagMenu() {
+        if (tagMatches.length === 0) {
+          closeTagMenu();
+          return;
+        }
+        el.tagSuggestMenu.innerHTML = tagMatches['map'](([tag, count], i) => {
+          const activeCls = i === activeTagIdx ? 'bg-stone-200/70 dark:bg-stone-800' : 'hover:bg-stone-100 dark:hover:bg-stone-800/60';
+          return `<button type="button" data-tag-opt="${i}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors ${activeCls}">
+            <span class="font-medium text-ink dark:text-darkink">#${escapeHtml(tag)}</span>
+            <span class="text-[10px] text-muted dark:text-darkmuted">${count} ${count === 1 ? 'note' : 'notes'}</span>
+          </button>`;
+        }).join('');
+        el.tagSuggestMenu.classList.remove('hidden');
+      }
+
+      function updateTagSuggestions() {
+        const { current, alreadyUsed } = getTagInputParts();
+        const allTags = getAllTags().filter(([tag]) => !alreadyUsed.has(tag));
+        if (allTags.length === 0) { closeTagMenu(); return; }
+
+        if (!current) {
+          tagMatches = allTags.slice(0, 6);
+        } else {
+          const starts = allTags.filter(([tag]) => tag.startsWith(current));
+          const contains = allTags.filter(([tag]) => !tag.startsWith(current) && tag.includes(current));
+          tagMatches = starts.concat(contains).slice(0, 7);
+        }
+        activeTagIdx = 0;
+        renderTagMenu();
+      }
+
+      el.edTags.addEventListener('focus', updateTagSuggestions);
+      el.edTags.addEventListener('input', () => {
+        updateTagSuggestions();
+        updateComposerRelated();
+        scheduleDraftSave();
+      });
+      el.edTags.addEventListener('blur', () => setTimeout(closeTagMenu, 140));
+      el.edTags.addEventListener('keydown', (evt) => {
+        if (el.tagSuggestMenu.classList.contains('hidden') || tagMatches.length === 0) return;
+        if (evt.key === 'ArrowDown') {
+          evt.preventDefault();
+          activeTagIdx = (activeTagIdx + 1) % tagMatches.length;
+          renderTagMenu();
+        } else if (evt.key === 'ArrowUp') {
+          evt.preventDefault();
+          activeTagIdx = (activeTagIdx - 1 + tagMatches.length) % tagMatches.length;
+          renderTagMenu();
+        } else if (evt.key === 'Enter' || evt.key === 'Tab') {
+          evt.preventDefault();
+          applyTagSuggestion(tagMatches[activeTagIdx][0]);
+        } else if (evt.key === 'Escape') {
+          evt.preventDefault();
+          closeTagMenu();
+        }
+      });
+
+      el.tagSuggestMenu.addEventListener('mousedown', (evt) => {
+        evt.preventDefault();
+        const btn = evt['target'].closest('[data-tag-opt]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.tagOpt);
+        if (tagMatches[idx]) applyTagSuggestion(tagMatches[idx][0]);
+      });
 
       function insertWikiLinkAtCursor(textarea, label) {
         const pos = textarea.selectionStart != null ? textarea.selectionStart : textarea.value.length;
@@ -1945,7 +2162,7 @@
 
       let draftSaveTimer = null;
       function scheduleDraftSave() {
-        if (el.editPostId.value) return; // Only auto-save brand-new note drafts
+        if (el.editPostId.value) return;
         clearTimeout(draftSaveTimer);
         draftSaveTimer = setTimeout(() => {
           const title = el.edTitle.value;
@@ -2001,6 +2218,7 @@
 
       function openComposer(entry = null, prefillBody = '', prefillCat = 'thought', prefillImage = '', prefillTitle = '') {
         composerAuto.close();
+        closeTagMenu();
         setEditorMode('write');
         el.draftSavedBadge.classList.add('hidden');
 
@@ -2045,6 +2263,7 @@
 
       function closeComposer() {
         composerAuto.close();
+        closeTagMenu();
         el.composerModal.classList.add('hidden');
         el.composerModal.classList.remove('flex');
       }
@@ -2062,12 +2281,10 @@
         const selected = val.slice(start, end);
         const mLen = marker.length;
 
-        // Unwrap if already surrounded by marker
         if (start >= mLen && val.slice(start - mLen, start) === marker && val.slice(end, end + mLen) === marker) {
           replaceTextareaRange(ta, start - mLen, end + mLen, selected, 0, selected.length);
           return;
         }
-        // Unwrap if selection itself starts and ends with marker
         if (selected.length >= mLen * 2 && selected.startsWith(marker) && selected.endsWith(marker)) {
           const inner = selected.slice(mLen, selected.length - mLen);
           replaceTextareaRange(ta, start, end, inner, 0, inner.length);
@@ -2666,21 +2883,15 @@
         if (state.editorMode === 'split') refreshLivePreview();
       });
 
-      el.edTags.addEventListener('input', () => {
-        updateComposerRelated();
-        scheduleDraftSave();
-      });
-
       el.edBody.addEventListener('keydown', (evt) => {
-        // Keyboard formatting shortcuts
         if (evt.metaKey || evt.ctrlKey) {
           const k = evt.key.toLowerCase();
           if (k === 'b') { evt.preventDefault(); applyFormat('bold'); return; }
           if (k === 'i') { evt.preventDefault(); applyFormat('italic'); return; }
           if (k === 'k') { evt.preventDefault(); applyFormat('link'); return; }
+          if (k === 'l') { evt.preventDefault(); composerAuto.triggerNow(); return; }
           if (k === 'enter') { evt.preventDefault(); savePostFromComposer(); return; }
         }
-        // Smart Enter to auto-continue bullet or numbered lists (skip if autocomplete menu is open)
         if (evt.key === 'Enter' && el.composerLinkMenu.classList.contains('hidden')) {
           const pos = el.edBody.selectionStart;
           if (pos === el.edBody.selectionEnd) {
@@ -2709,7 +2920,6 @@
         }
       });
 
-      // Use mousedown + preventDefault on toolbar so textarea NEVER loses focus or selection!
       el.formatToolbar.addEventListener('mousedown', (evt) => {
         const wikiTrigger = evt['target'].closest('#composerInsertWikiBtn');
         if (wikiTrigger) {
