@@ -6,6 +6,20 @@
   },
   "posts": [
     {
+      "id": "post-1796702208525-k2he",
+      "title": "attention residue",
+      "category": "thought",
+      "body": "Attention residue is the cognitive “leftover” from a previous task that continues to occupy your mind after you switch to a new one. Coined by Sophie Leroy, it explains why even brief task-switching can impair focus: part of your attention is still stuck on the unfinished or unresolved earlier task.\n\n**Effects on Deep Work:**\n\nReduces concentration — your brain is partly elsewhere, so you can’t fully engage with complex work.\n\nLowers performance and quality — deep work requires sustained, undistracted focus; residue fragments it.\n\nSlows you down — more context switching and reorientation time.\n\nIncreases mental fatigue — constant partial attention is draining.\n\nUndermines flow — hard to reach the state of deep immersion Cal Newport describes.\n\n**Practical mitigations:**\n\nBatch similar tasks and avoid unnecessary switching.\n\nFinish or explicitly “park” tasks with a note before switching.\n\nUse a shutdown ritual to close open loops.\n\nSingle-task during deep work blocks; silence notifications.\n\nBuild transition rituals to clear attention before starting deep work.\n\nBottom line: Attention residue means switching costs are real — protecting deep work requires minimizing task switches and closing cognitive loops.",
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "tags": [],
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "isExample": false,
+      "createdAt": "2026-12-08T03:56:48.525Z"
+    },
+    {
       "id": "post-1796701463366-vlvx",
       "title": "लिखने का महत्व और जादुई सीख",
       "category": "thought",
@@ -240,5 +254,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-08T03:56:01.515Z"
+  "updatedAt": "2026-12-08T03:56:48.964Z"
 }
