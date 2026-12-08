@@ -6,6 +6,22 @@
   },
   "posts": [
     {
+      "id": "1796742979273",
+      "title": "Gresham’s Law",
+      "category": "idea",
+      "body": "Imagine you have two ₹100 notes in your wallet. One is crisp, fresh, and straight from the ATM. The other is crumpled, faded, and held together with tape.\n\nBoth buy the exact same ₹100 worth of groceries. Which one do you hand to the shopkeeper?\n\nAlmost everyone passes off the worn note and saves the crisp one. Because millions of people make that exact same choice, tattered notes keep circulating from hand to hand while crisp ones stay tucked away in wallets and cupboards.\n\nThat everyday habit is **Gresham’s Law**: when two things are forced to count as equal in value, people keep the better one and pass off the worse one.",
+      "tags": [
+        "economics",
+        "finance"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-08T15:16:19.273Z"
+    },
+    {
       "id": "1796707789441",
       "title": "नींद का जादू",
       "category": "thought",
@@ -271,5 +287,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-08T06:02:57.110Z"
+  "updatedAt": "2026-12-08T15:16:19.279Z"
 }
