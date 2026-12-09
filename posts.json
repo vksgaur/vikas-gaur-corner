@@ -6,15 +6,6 @@
   },
   "posts": [
     {
-      "id": "1796812840143",
-      "title": "",
-      "category": "thought",
-      "body": "[[The Urge To Tell Others]]",
-      "tags": [],
-      "pinned": false,
-      "createdAt": "2026-12-09T10:40:40.143Z"
-    },
-    {
       "id": "1796793083301",
       "title": "The Urge To Tell Others",
       "category": "thought",
@@ -339,5 +330,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-09T10:40:40.150Z"
+  "updatedAt": "2026-12-09T16:43:53.503Z"
 }
