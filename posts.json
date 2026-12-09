@@ -6,6 +6,19 @@
   },
   "posts": [
     {
+      "id": "1796793083301",
+      "title": "The Urge To Tell Others",
+      "category": "thought",
+      "body": "Humans evolved as a hyper-social species, and our minds are built around what psychologists call [[shared reality]]. Until an experience, a thought, or a spark of curiosity is mirrored back by another person, the brain treats it as slightly unfinished. When you notice something striking on a morning walk and immediately think, \"I have to tell my friend about this,\" your brain is trying to double the experience through a process called [[capitalization]]—amplifying a moment by sharing it. On its own, that impulse is actually a sign of an alert, observant, connected mind",
+      "tags": [],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-09T05:11:23.301Z"
+    },
+    {
       "id": "1796784649715",
       "title": "How Walking Helped Me Today",
       "category": "thought",
@@ -317,5 +330,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-09T02:51:51.134Z"
+  "updatedAt": "2026-12-09T05:11:23.309Z"
 }
