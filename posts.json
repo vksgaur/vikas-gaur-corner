@@ -6,6 +6,21 @@
   },
   "posts": [
     {
+      "id": "1796877655946",
+      "title": "Premature social reality",
+      "category": "thought",
+      "body": "Premature social reality occurs when telling others about an ambition makes your brain treat the goal as partly achieved. When people notice and acknowledge your stated intention, their recognition gives you an early taste of the identity you want to earn. \n\nThat unearned sense of completion relieves the inner tension that normally drives effort, quietly widening the gap between planning and doing. This is why broadcasting a new project or habit often feels rewarding in the moment while draining the momentum needed to finish it.\n\n[[The Urge To Tell Others]]\n [[Identity validation]] \n [[Shared reality]]",
+      "tags": [
+        "concept"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-10T04:40:55.946Z"
+    },
+    {
       "id": "1796877443873",
       "title": "Shared reality",
       "category": "thought",
@@ -362,5 +377,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-10T04:37:23.878Z"
+  "updatedAt": "2026-12-10T04:40:55.952Z"
 }
