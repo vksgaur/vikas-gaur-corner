@@ -6,6 +6,21 @@
   },
   "posts": [
     {
+      "id": "1796877443873",
+      "title": "Shared reality",
+      "category": "thought",
+      "body": "Shared reality is the psychological need to experience your thoughts, feelings, and judgments in alignment with someone else. Rather than just trading information, people check whether others interpret the world the same way to verify their own perception and build social closeness. Until a private reaction is mirrored by another person, it often feels unfinished—which is why a passing observation feels more solid once a friend nods along, or an unspoken idea feels suddenly real the moment you voice it.\n\n[[The Urge To Tell Others]]\n[[Identity validation]]",
+      "tags": [
+        "concept"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-10T04:37:23.873Z"
+    },
+    {
       "id": "1796877226326",
       "title": "Identity validation",
       "category": "thought",
@@ -347,5 +362,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-10T04:33:46.331Z"
+  "updatedAt": "2026-12-10T04:37:23.878Z"
 }
