@@ -6,6 +6,21 @@
   },
   "posts": [
     {
+      "id": "1796877226326",
+      "title": "Identity validation",
+      "category": "thought",
+      "body": "Identity validation is the drive to seek confirmation from others that you are who you believe yourself to be. Because a self-image feels fragile in isolation, social recognition acts as proof that a chosen role, trait, or ambition is real. When people acknowledge that label, the brain registers a quiet reward of certainty and belonging, which can reduce the urgency to earn it through action. This is why announcing a new ambition often produces a premature sense of accomplishment before the actual work begins.\n\n[[The Urge To Tell Others]]",
+      "tags": [
+        "concept"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-10T04:33:46.326Z"
+    },
+    {
       "id": "1796793083301",
       "title": "The Urge To Tell Others",
       "category": "thought",
@@ -332,5 +347,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-10T04:26:59.942Z"
+  "updatedAt": "2026-12-10T04:33:46.331Z"
 }
