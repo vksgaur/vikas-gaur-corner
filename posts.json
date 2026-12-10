@@ -99,10 +99,12 @@
       "id": "post-1796702208525-k2he",
       "title": "attention residue",
       "category": "thought",
-      "body": "Attention residue is the cognitive “leftover” from a previous task that continues to occupy your mind after you switch to a new one. Coined by Sophie Leroy, it explains why even brief task-switching can impair focus: part of your attention is still stuck on the unfinished or unresolved earlier task.\n\n**Effects on Deep Work:**\n\n**Reduces concentration** — your brain is partly elsewhere, so you can’t fully engage with complex work.\n\n**Lowers performance and quality** — deep work requires sustained, undistracted focus; residue fragments it.\n\n**Slows you down** — more context switching and reorientation time.\n\n**Increases mental fatigue** — constant partial attention is draining.\n\n**Undermines flow** — hard to reach the state of deep immersion Cal Newport describes.\n\n**Practical mitigations:**\n\nBatch similar tasks and avoid unnecessary switching.\n\nFinish or explicitly “park” tasks with a note before switching.\n\nUse a shutdown ritual to close open loops.\n\nSingle-task during deep work blocks; silence notifications.\n\nBuild transition rituals to clear attention before starting deep work.\n\n**Bottom line**: Attention residue means switching costs are real — protecting deep work requires minimizing task switches and closing cognitive loops.",
+      "body": "Attention residue is the cognitive “leftover” from a previous task that continues to occupy your mind after you switch to a new one. \n\nEven after your focus shifts to the new activity, part of your attention remains stuck processing the previous one, quietly shrinking the mental capacity available for the work in front of you. This is why glancing at a single message or jumping between half-finished tasks makes deep work feel unusually sluggish—your mind never fully arrives at what comes next.",
       "sourceTitle": "",
       "sourceUrl": "",
-      "tags": [],
+      "tags": [
+        "concept"
+      ],
       "pinned": false,
       "image": "",
       "imageCaption": "",
@@ -345,5 +347,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-10T05:01:20.910Z"
+  "updatedAt": "2026-12-10T05:04:52.482Z"
 }
