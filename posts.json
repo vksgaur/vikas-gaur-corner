@@ -6,6 +6,21 @@
   },
   "posts": [
     {
+      "id": "1796877837184",
+      "title": "Capitalization",
+      "category": "thought",
+      "body": "Capitalization is the psychological process of sharing a positive event or striking observation with someone else to amplify and extend its emotional value. Retelling the experience causes the brain to relive it, sharpening the memory and, when the listener responds with genuine interest, deepening the relationship at the same time. \n\nFar from mere boasting, that sudden urge to tell a friend about a small win or an unexpected delight reflects an observant, connected mind trying to double a good moment rather than let it fade unshared.",
+      "tags": [
+        "concept"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-10T04:43:57.184Z"
+    },
+    {
       "id": "1796877655946",
       "title": "Premature social reality",
       "category": "thought",
@@ -377,5 +392,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-10T04:41:30.308Z"
+  "updatedAt": "2026-12-10T04:43:57.190Z"
 }
