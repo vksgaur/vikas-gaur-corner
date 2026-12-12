@@ -208,7 +208,8 @@
         "literature",
         "history",
         "economics",
-        "publishing"
+        "publishing",
+        "jane eyre"
       ],
       "pinned": false,
       "image": "",
@@ -382,5 +383,5 @@
       "createdAt": "2026-11-29T15:00:00.000Z"
     }
   ],
-  "updatedAt": "2026-12-12T22:36:51.014Z"
+  "updatedAt": "2026-12-12T22:37:26.081Z"
 }
