@@ -1059,11 +1059,6 @@
         var tagCount = Object.keys(getTagCounts()).length;
         var sorted = state.posts.slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
         var latest = sorted[0] ? formatDate(sorted[0].createdAt) : '';
-        var oldest = sorted[sorted.length - 1];
-        if (oldest) {
-          var since = new Date(oldest.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-          $('siteEyebrow').textContent = 'A commonplace book · kept since ' + since;
-        }
         var bits = [
           '<span><strong class="font-medium" style="color:var(--ink)">' + state.posts.length + '</strong> ' + (state.posts.length === 1 ? 'note' : 'notes') + '</span>',
           '<span><strong class="font-medium" style="color:var(--ink)">' + tagCount + '</strong> ' + (tagCount === 1 ? 'topic' : 'topics') + '</span>'
