@@ -482,6 +482,26 @@
     </div>
   </div>
 
+  <!-- Highlights from Steep: add to an existing note? -->
+  <div id="steepMatchModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-theme flex items-center justify-between">
+        <h3 class="text-sm font-medium">You already have a note from this article</h3>
+        <button id="steepMatchCloseBtn" class="text-muted hover:text-current" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <div id="steepMatchTitle" class="font-serif-read text-lg leading-snug"></div>
+          <p id="steepMatchSummary" class="text-xs text-muted mt-1.5"></p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button id="steepMatchAddBtn" type="button" class="w-full px-4 py-2.5 rounded-xl text-sm font-medium bg-accent text-white hover:opacity-90 transition"></button>
+          <button id="steepMatchNewBtn" type="button" class="w-full px-4 py-2.5 rounded-xl text-sm subtle-bg border border-theme hover:opacity-90 transition">Create a separate note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Sync & Publish Modal -->
   <div id="syncModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
     <div class="card rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
@@ -1217,6 +1237,111 @@
         }
       }
 
+      // ---------- Adding Steep highlights to a note that already exists ----------
+      // Steep sends passages as "> quote" lines plus an optional note, divided by "---" lines
+      function splitSteepPassages(body) {
+        return String(body || '').split(/\n\s*---\s*\n/)['map'](function (s) { return s.trim(); }).filter(Boolean);
+      }
+
+      function flattenForCompare(text) {
+        return String(text || '')
+          .split('\n')['map'](function (line) { return line.replace(/^\s*>\s?/, ''); })
+          .join(' ')
+          .replace(/[‘’]/g, "'")
+          .replace(/[“”]/g, '"')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function passageQuote(passage) {
+        var quoteLines = passage.split('\n').filter(function (line) { return /^\s*>/.test(line); });
+        return flattenForCompare(quoteLines.length ? quoteLines.join('\n') : passage);
+      }
+
+      function sameLink(a, b) {
+        var clean = function (u) { return String(u || '').trim().replace(/#.*$/, '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase(); };
+        return Boolean(clean(a)) && clean(a) === clean(b);
+      }
+
+      // Find the note this article's highlights went to before: by Steep's article id,
+      // then by passages it already contains, then by the same source link
+      function findNoteForSteep(data, body) {
+        var posts = state.posts || [];
+        if (data.steepId) {
+          var byId = posts.find(function (p) { return p.steepArticleId && p.steepArticleId === String(data.steepId); });
+          if (byId) return byId;
+        }
+        var quotes = splitSteepPassages(body)['map'](passageQuote).filter(function (q) { return q.length > 12; });
+        var best = null;
+        var bestHits = 0;
+        posts.forEach(function (p) {
+          var flat = flattenForCompare(p.body);
+          var hits = quotes.filter(function (q) { return flat.indexOf(q) !== -1; }).length;
+          if (hits > bestHits) { best = p; bestHits = hits; }
+        });
+        if (best) return best;
+        if (data.sourceUrl) {
+          var byLink = posts.find(function (p) { return sameLink(p.sourceUrl, data.sourceUrl); });
+          if (byLink) return byLink;
+        }
+        return null;
+      }
+
+      function newPassagesFor(post, body) {
+        var flat = flattenForCompare(post.body);
+        var all = splitSteepPassages(body);
+        var fresh = all.filter(function (passage) { return flat.indexOf(passageQuote(passage)) === -1; });
+        return { fresh: fresh, already: all.length - fresh.length };
+      }
+
+      function showSteepMatchChoice(post, fields) {
+        var diff = newPassagesFor(post, fields.initialBody);
+        var n = diff.fresh.length;
+        $('steepMatchTitle').textContent = post.title || 'Untitled note';
+        $('steepMatchSummary').textContent = n === 0
+          ? 'Every passage you sent is already in this note.'
+          : n + ' new passage' + (n === 1 ? '' : 's') + ' to add' + (diff.already ? ', ' + diff.already + ' already in it.' : '.');
+        $('steepMatchAddBtn').textContent = n === 0 ? 'Open that note' : 'Add ' + n + ' new to this note';
+        state.steepMatch = { post: post, fields: fields, fresh: diff.fresh };
+        $('steepMatchModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeSteepMatch() {
+        $('steepMatchModal').classList.add('hidden');
+        state.steepMatch = null;
+      }
+
+      function addSteepPassagesToExisting() {
+        var m = state.steepMatch;
+        closeSteepMatch();
+        if (!m) return;
+        if (m.fresh.length === 0) {
+          state.pendingSteepId = null;
+          openReader(m.post['id']);
+          return;
+        }
+        openComposer({ editId: m.post['id'] });
+        var ta = $('edBody');
+        ta.value = ta.value.replace(/\s+$/, '') + '\n\n---\n\n' + m.fresh.join('\n\n---\n\n');
+        updateEditorMeta();
+        setTimeout(function () {
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          ta.scrollTop = ta.scrollHeight;
+        }, 60);
+        showToast('Added ' + m.fresh.length + ' new passage' + (m.fresh.length === 1 ? '' : 's') + ' at the end. Review, then Save changes.');
+      }
+
+      function createSeparateSteepNote() {
+        var m = state.steepMatch;
+        closeSteepMatch();
+        if (!m) return;
+        openComposer(m.fields);
+        showToast('Highlights from Steep are ready. Add a title and publish.');
+      }
+
       function openComposeFromSteep(h) {
         var data = readComposeFromHash(h);
         // Clear the address so a reload does not open the editor again
@@ -1225,6 +1350,7 @@
           showToast('Could not read the passage sent from Steep');
           return;
         }
+        state.pendingSteepId = data.steepId ? String(data.steepId) : null;
         var fields = {
           initialTitle: String(data.title || ''),
           category: ['thought', 'reading', 'idea', 'find'].indexOf(data.category) !== -1 ? data.category : 'reading',
@@ -1235,6 +1361,11 @@
         };
         var isOwner = Boolean(state['gh'] && state['gh'].token && state['gh'].token.trim());
         if (isOwner) {
+          var match = findNoteForSteep(data, fields.initialBody);
+          if (match) {
+            showSteepMatchChoice(match, fields);
+            return;
+          }
           openComposer(fields);
           showToast('Highlights from Steep are ready. Add a title and publish.');
           return;
@@ -1256,6 +1387,18 @@
       function applyHashRoute() {
         var h = window.location.hash || '';
         if (h.indexOf('#compose=') === 0) {
+          // Wait for the latest notes so an existing note from this article can be found;
+          // pullPostsFromLive() calls this again when they arrive. Fallback if that fails.
+          if (!state.synced) {
+            if (!state.composeTimer) {
+              state.composeTimer = setTimeout(function () {
+                var cur = window.location.hash || '';
+                if (cur.indexOf('#compose=') === 0) openComposeFromSteep(cur);
+              }, 5000);
+            }
+            return;
+          }
+          if (state.composeTimer) { clearTimeout(state.composeTimer); state.composeTimer = null; }
           openComposeFromSteep(h);
           return;
         }
@@ -1818,6 +1961,7 @@
                 image: imgPath || '',
                 imageCaption: $('edPhotoCaption').value.trim()
               });
+              if (state.pendingSteepId) state.posts[idx].steepArticleId = state.pendingSteepId;
             }
           } else {
             state.posts.unshift({
@@ -1833,8 +1977,11 @@
               imageCaption: $('edPhotoCaption').value.trim(),
               createdAt: new Date().toISOString()
             });
+            // Remember which Steep article this came from, so later highlights can be added to it
+            if (state.pendingSteepId) state.posts[0].steepArticleId = state.pendingSteepId;
             localStorage.removeItem(KEYS.draft);
           }
+          state.pendingSteepId = null;
           saveLocal();
           renderAll();
           closeComposer();
@@ -2454,6 +2601,12 @@
           $('seedsModal').classList.remove('hidden');
         });
         $('seedsCloseBtn').addEventListener('click', function () { $('seedsModal').classList.add('hidden'); });
+        $('steepMatchAddBtn').addEventListener('click', addSteepPassagesToExisting);
+        $('steepMatchNewBtn').addEventListener('click', createSeparateSteepNote);
+        $('steepMatchCloseBtn').addEventListener('click', function () { state.pendingSteepId = null; closeSteepMatch(); });
+        $('steepMatchModal').addEventListener('click', function (e) {
+          if (e['target'] === $('steepMatchModal')) { state.pendingSteepId = null; closeSteepMatch(); }
+        });
         $('seedsModalList').addEventListener('click', function (e) {
           var btn = e['target'].closest('[data-write-seed]');
           if (!btn) return;
