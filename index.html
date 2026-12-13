@@ -1202,8 +1202,63 @@
         }
       }
 
+      // A passage sent from Steep arrives as #compose=<base64url JSON>
+      function readComposeFromHash(h) {
+        try {
+          var b64 = h.slice('#compose='.length).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          var bin = atob(b64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var data = JSON.parse(new TextDecoder().decode(bytes));
+          return data && typeof data === 'object' ? data : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function openComposeFromSteep(h) {
+        var data = readComposeFromHash(h);
+        // Clear the address so a reload does not open the editor again
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+        if (!data || !data.body) {
+          showToast('Could not read the passage sent from Steep');
+          return;
+        }
+        var fields = {
+          initialTitle: String(data.title || ''),
+          category: ['thought', 'reading', 'idea', 'find'].indexOf(data.category) !== -1 ? data.category : 'reading',
+          initialBody: String(data.body || ''),
+          initialTags: Array.isArray(data.tags) ? data.tags.join(', ') : String(data.tags || ''),
+          sourceTitle: String(data.sourceTitle || ''),
+          sourceUrl: String(data.sourceUrl || '')
+        };
+        var isOwner = Boolean(state['gh'] && state['gh'].token && state['gh'].token.trim());
+        if (isOwner) {
+          openComposer(fields);
+          showToast('Passage from Steep ready. Add a title and publish.');
+          return;
+        }
+        // Not connected on this device: keep it as the editor draft so nothing is lost
+        try {
+          localStorage.setItem(KEYS.draft, JSON.stringify({
+            title: fields.initialTitle,
+            category: fields.category,
+            body: fields.initialBody,
+            tags: fields.initialTags,
+            sourceTitle: fields.sourceTitle,
+            sourceUrl: fields.sourceUrl
+          }));
+        } catch (e) {}
+        showToast('Saved as a draft. Connect GitHub in Settings on this device to publish it.');
+      }
+
       function applyHashRoute() {
         var h = window.location.hash || '';
+        if (h.indexOf('#compose=') === 0) {
+          openComposeFromSteep(h);
+          return;
+        }
         if (h === '#graph') {
           closeReader(true);
           switchView('graph', true);
@@ -1246,12 +1301,12 @@
           if (!opts.seedTitle && !opts.initialBody) {
             try { draft = JSON.parse(localStorage.getItem(KEYS.draft) || 'null'); } catch (e) {}
           }
-          $('edTitle').value = opts.seedTitle || (draft && draft.title) || '';
+          $('edTitle').value = opts.seedTitle || opts.initialTitle || (draft && draft.title) || '';
           $('edCategory').value = opts.category || (draft && draft.category) || 'thought';
           $('edBody').value = opts.initialBody || (draft && draft.body) || '';
-          $('postTags').value = (draft && draft.tags) || '';
-          $('edSourceTitle').value = (draft && draft.sourceTitle) || '';
-          $('edSourceUrl').value = (draft && draft.sourceUrl) || '';
+          $('postTags').value = opts.initialTags || (draft && draft.tags) || '';
+          $('edSourceTitle').value = opts.sourceTitle || (draft && draft.sourceTitle) || '';
+          $('edSourceUrl').value = opts.sourceUrl || (draft && draft.sourceUrl) || '';
           $('edPinned').checked = false;
           $('edPhotoCaption').value = '';
         }
