@@ -18,6 +18,9 @@
       document.head.appendChild(fav);
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -151,6 +154,107 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    /* ---------- Redesign: typography ---------- */
+    .font-serif-read {
+      font-family: 'Newsreader', 'Noto Serif Devanagari', Georgia, 'Cambria', serif;
+    }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .brand-mark {
+      width: 26px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #FAF9F6;
+      font-family: 'Newsreader', Georgia, serif; font-weight: 600; font-size: 16px; line-height: 1;
+    }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 500;
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--accent); opacity: .6; }
+    .masthead-title {
+      font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; letter-spacing: -0.025em; font-weight: 400;
+    }
+    .masthead-bio {
+      font-size: clamp(1.08rem, 1.9vw, 1.32rem); line-height: 1.55; color: var(--muted); max-width: 40rem; font-style: italic;
+    }
+    .link-arrow { color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: border-color .15s, color .15s; }
+    .link-arrow:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ---------- Sidebar ---------- */
+    .side-label {
+      font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px;
+    }
+    .cat-tab {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px; padding: 6px 10px; border-radius: 9px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .cat-tab:hover { color: var(--ink); background: var(--surface-2); }
+    .cat-tab.is-active { color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--border); font-weight: 500; }
+    .cat-count { font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
+    .cat-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .tag-chip {
+      font-size: 12px; padding: 3px 9px; border-radius: 999px; color: var(--muted);
+      background: var(--surface-2); border: 1px solid transparent; transition: color .15s, border-color .15s, background .15s;
+    }
+    .tag-chip:hover { color: var(--ink); border-color: var(--border); }
+    .tag-chip.is-active { background: var(--accent); color: #fff; }
+    @media (max-width: 1023px) {
+      #tagBar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }
+      #tagBar::-webkit-scrollbar { display: none; }
+      .tag-chip { white-space: nowrap; }
+    }
+    .tag-n { opacity: .55; font-size: 10.5px; margin-left: 1px; }
+
+    /* ---------- Feed ---------- */
+    .month-label {
+      display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px;
+      font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+    }
+    .month-label::after { content: ''; flex: 1; height: 1px; background: var(--border); transform: translateY(-3px); }
+    .month-count { font-weight: 400; letter-spacing: 0; opacity: .7; }
+    .notes-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1180px) { .notes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .note-card {
+      position: relative; display: flex; flex-direction: column; cursor: pointer; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .note-card::before {
+      content: ''; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: var(--cat); opacity: 0; transition: opacity .18s;
+    }
+    .note-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -14px rgba(40, 30, 20, .28); border-color: color-mix(in srgb, var(--cat) 35%, var(--border)); }
+    .note-card:hover::before { opacity: 1; }
+    .note-card-body { padding: 18px 18px 14px; display: flex; flex-direction: column; flex: 1; }
+    .card-thumb { height: 140px; overflow: hidden; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .cat-label { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--cat); }
+    .note-card-title { font-size: 1.24rem; line-height: 1.28; letter-spacing: -0.01em; margin-bottom: 8px; font-weight: 500; }
+    .note-card-snippet { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+    .note-card-snippet.is-quote { font-style: italic; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--cat) 45%, transparent); }
+    .clamp-3, .clamp-4 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    .clamp-3 { -webkit-line-clamp: 3; }
+    .clamp-4 { -webkit-line-clamp: 4; }
+    .note-card-foot {
+      margin-top: auto; padding-top: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+      font-size: 11px; color: var(--muted);
+    }
+    .note-card-snippet + .note-card-foot { margin-top: auto; }
+    .note-card-body > p { margin-bottom: 4px; }
+    .card-tag { color: var(--muted); transition: color .15s; }
+    .card-tag:hover { color: var(--accent); }
+
+    /* Index view */
+    .index-list { border-top: 1px solid var(--border); }
+    .index-row {
+      width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 14px;
+      padding: 11px 6px; border-bottom: 1px solid var(--border); transition: background .15s;
+    }
+    .index-row:hover { background: var(--surface-2); }
+    .index-row:hover .index-title { color: var(--accent); }
+    .index-date { width: 48px; flex-shrink: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+    .index-title { display: block; font-size: 1.06rem; line-height: 1.35; transition: color .15s; }
+    .index-tags { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .index-min { font-size: 11.5px; color: var(--muted); flex-shrink: 0; padding-top: 3px; }
     #graphCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
     #graphCanvas:active { cursor: grabbing; }
     .drop-active { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 10px; }
@@ -159,12 +263,12 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 border-b border-theme" style="background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 border-b border-theme" style="background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4 min-w-0">
-        <button id="brandBtn" class="flex items-center gap-2 text-left min-w-0 group">
-          <span class="w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>
-          <span id="navTitle" class="font-medium text-sm truncate group-hover:opacity-80">Vikas Gaur's Corner</span>
+        <button id="brandBtn" class="flex items-center gap-2.5 text-left min-w-0 group">
+          <span class="brand-mark shrink-0">V</span>
+          <span id="navTitle" class="font-serif-read text-[17px] truncate group-hover:opacity-80">Vikas Gaur's Corner</span>
         </button>
         <div class="flex items-center rounded-full p-0.5 subtle-bg border border-theme text-xs">
           <button id="viewNotesBtn" class="px-2.5 py-1 rounded-full font-medium transition">Notes</button>
@@ -183,7 +287,7 @@
         </button>
         <button id="syncBtn" class="owner-only items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg hover:subtle-bg text-muted hover:text-current transition" title="Sync & Publish to GitHub">
           <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Sync &amp; Publish</span>
+          <span class="hidden md:inline">Sync &amp; Publish</span>
         </button>
         <button id="settingsBtn" class="owner-only items-center justify-center w-8 h-8 rounded-lg hover:subtle-bg text-muted transition" title="Site settings">
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
@@ -191,7 +295,7 @@
         <button id="themeBtn" class="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:subtle-bg text-muted transition" title="Toggle theme">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
-        <button id="openWriteBtn" class="owner-only items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg text-white transition hover:opacity-90" style="background: var(--ink); color: var(--bg);">
+        <button id="openWriteBtn" class="owner-only items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition hover:opacity-90" style="background: var(--ink); color: var(--bg);">
           <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
           <span>Write</span>
         </button>
@@ -200,62 +304,99 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-8">
 
     <!-- Notes View -->
     <section id="notesView">
-      <div class="mb-7">
-        <h1 id="siteTitle" class="font-serif-read text-3xl sm:text-4xl font-normal tracking-tight mb-2.5">Vikas Gaur's Corner</h1>
-        <p id="siteBio" class="text-muted text-sm sm:text-base leading-relaxed max-w-2xl">A quiet corner of the internet for my thoughts, reading notes, half-formed ideas, and interesting things I don't want to lose.</p>
-        <div id="siteStats" class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted"></div>
-      </div>
 
-      <!-- Quick Capture (Owner Only) -->
-      <div id="quickCaptureBox" class="owner-only-block card rounded-2xl p-4 mb-7 shadow-sm relative">
-        <textarea id="quickBody" rows="3" placeholder="Jot down a quick thought, a quote from what you're reading, or type [[ to connect a note..." class="w-full bg-transparent resize-none outline-none text-sm sm:text-base leading-relaxed placeholder:text-muted/70"></textarea>
-        <div class="mt-3 pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <select id="quickCategory" class="text-xs px-2.5 py-1.5 rounded-lg subtle-bg border border-theme outline-none cursor-pointer">
-              <option value="thought">Thought</option>
-              <option value="reading">Reading</option>
-              <option value="idea">Idea</option>
-              <option value="find">Find</option>
-            </select>
-            <button id="quickLinkBtn" type="button" class="text-xs px-2 py-1.5 rounded-lg hover:subtle-bg text-muted transition" title="Link another note">[[ Link</button>
-            <button id="quickExpandBtn" type="button" class="text-xs text-muted hover:text-current transition">+ Title, photos &amp; tags</button>
+      <!-- Masthead: what this corner is about -->
+      <div class="masthead mb-10 sm:mb-12">
+        <div id="siteEyebrow" class="eyebrow mb-4">A commonplace book</div>
+        <h1 id="siteTitle" class="font-serif-read masthead-title mb-4">Vikas Gaur's Corner</h1>
+        <p id="siteBio" class="font-serif-read masthead-bio">A quiet corner of the internet for my thoughts, reading notes, half-formed ideas, and interesting things I don't want to lose.</p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div id="siteStats" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted"></div>
+          <div class="flex items-center gap-4 text-xs">
+            <button id="mastRandomBtn" class="link-arrow">Read a random note &rarr;</button>
+            <button id="mastGraphBtn" class="link-arrow">See how ideas connect &rarr;</button>
           </div>
-          <button id="quickPostBtn" type="button" class="text-xs font-medium px-3.5 py-1.5 rounded-lg bg-accent text-white hover:opacity-90 transition">Post note</button>
         </div>
       </div>
 
-      <!-- Filters & Search -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
-          <button data-cat="all" class="cat-tab text-xs px-3 py-1.5 rounded-full font-medium transition">All</button>
-          <button data-cat="thought" class="cat-tab text-xs px-3 py-1.5 rounded-full font-medium transition">Thoughts</button>
-          <button data-cat="reading" class="cat-tab text-xs px-3 py-1.5 rounded-full font-medium transition">Reading</button>
-          <button data-cat="idea" class="cat-tab text-xs px-3 py-1.5 rounded-full font-medium transition">Ideas</button>
-          <button data-cat="find" class="cat-tab text-xs px-3 py-1.5 rounded-full font-medium transition">Finds</button>
-        </div>
-        <div class="relative w-full sm:w-56">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="Search notes..." class="w-full text-xs pl-8 pr-3 py-2 rounded-xl card outline-none focus:border-current transition" />
+      <div class="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+
+        <!-- Sidebar: search, sections, topics -->
+        <aside class="mb-8 lg:mb-0">
+          <div class="lg:sticky lg:top-20 space-y-7">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="searchInput" type="text" placeholder="Search notes..." class="w-full text-[13px] pl-8 pr-3 py-2 rounded-xl card outline-none focus:border-current transition" />
+            </div>
+
+            <div>
+              <div class="side-label">Sections</div>
+              <div id="categoryTabs" class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0 -mx-1 px-1"></div>
+            </div>
+
+            <div>
+              <div class="side-label flex items-center justify-between">
+                <span>Topics</span>
+                <span id="topicCount" class="normal-case tracking-normal font-normal"></span>
+              </div>
+              <div id="tagBar" class="flex flex-wrap items-center gap-1.5"></div>
+              <button id="tagMoreBtn" class="hidden mt-2.5 text-xs text-accent hover:underline underline-offset-4"></button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Notes column -->
+        <div class="min-w-0">
+          <!-- Quick Capture (Owner Only) -->
+          <div id="quickCaptureBox" class="owner-only-block card rounded-2xl p-4 mb-8 shadow-sm relative">
+            <textarea id="quickBody" rows="2" placeholder="Jot down a quick thought, a quote from what you're reading, or type [[ to connect a note..." class="w-full bg-transparent resize-none outline-none text-sm sm:text-base leading-relaxed placeholder:text-muted/70"></textarea>
+            <div class="mt-3 pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <select id="quickCategory" class="text-xs px-2.5 py-1.5 rounded-lg subtle-bg border border-theme outline-none cursor-pointer">
+                  <option value="thought">Thought</option>
+                  <option value="reading">Reading</option>
+                  <option value="idea">Idea</option>
+                  <option value="find">Find</option>
+                </select>
+                <button id="quickLinkBtn" type="button" class="text-xs px-2 py-1.5 rounded-lg hover:subtle-bg text-muted transition" title="Link another note">[[ Link</button>
+                <button id="quickExpandBtn" type="button" class="text-xs text-muted hover:text-current transition">+ Title, photos &amp; tags</button>
+              </div>
+              <button id="quickPostBtn" type="button" class="text-xs font-medium px-3.5 py-1.5 rounded-lg bg-accent text-white hover:opacity-90 transition">Post note</button>
+            </div>
+          </div>
+
+          <!-- Feed toolbar -->
+          <div class="flex items-end justify-between gap-3 mb-5 pb-3 border-b border-theme">
+            <div class="min-w-0">
+              <div id="feedHeading" class="font-serif-read text-2xl leading-tight truncate">All notes</div>
+              <div id="feedSub" class="text-xs text-muted mt-1"></div>
+            </div>
+            <div class="flex items-center rounded-lg p-0.5 subtle-bg border border-theme text-xs shrink-0">
+              <button data-layout="cards" class="layout-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium" title="Card view">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Cards</span>
+              </button>
+              <button data-layout="index" class="layout-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium" title="Compact index">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Index</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Posts -->
+          <div id="postsList"></div>
         </div>
       </div>
-
-      <!-- Tag Pills -->
-      <div id="tagBar" class="flex flex-wrap items-center gap-1.5 mb-6"></div>
-
-      <!-- Posts Feed -->
-      <div id="postsList" class="space-y-4"></div>
     </section>
 
     <!-- Graph View -->
     <section id="graphView" class="hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="font-serif-read text-2xl">Thought Graph</h2>
-          <p class="text-xs text-muted mt-0.5">Solid lines connect [[linked notes]]. Dashed circles are unwritten seed concepts—click any node to open or sprout it.</p>
+          <h2 class="font-serif-read text-3xl">Thought Graph</h2>
+          <p class="text-xs text-muted mt-1">Solid lines connect [[linked notes]]. Dashed circles are unwritten seed concepts. Click any node to open or sprout it.</p>
         </div>
         <div class="flex items-center gap-3 text-xs">
           <label class="inline-flex items-center gap-1.5 cursor-pointer text-muted select-none">
@@ -265,7 +406,7 @@
           <button id="graphResetBtn" class="px-2.5 py-1 rounded-lg card hover:subtle-bg transition">Reset</button>
         </div>
       </div>
-      <div class="card rounded-2xl overflow-hidden relative" style="height: 520px;">
+      <div class="card rounded-2xl overflow-hidden relative" style="height: 600px;">
         <canvas id="graphCanvas"></canvas>
         <div id="graphTooltip" class="hidden pointer-events-none absolute px-2.5 py-1.5 rounded-lg text-xs card shadow-md max-w-xs"></div>
         <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 text-[11px] text-muted px-3 py-1.5 rounded-full card/90">
@@ -280,9 +421,9 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-theme mt-12">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-      <span id="footerAuthor">Written by Vikas Gaur</span>
+  <footer class="border-t border-theme mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+      <span id="footerAuthor" class="font-serif-read text-[13px] italic">Written by Vikas Gaur</span>
       <div class="flex items-center gap-4">
         <button id="exportMdBtn" class="owner-only hover:text-current transition">Export Markdown</button>
         <button id="exportJsonBtn" class="owner-only hover:text-current transition">Backup JSON</button>
@@ -574,7 +715,8 @@
         site: 'commonplace_site_v1',
         theme: 'commonplace_theme_v1',
         gh: 'commonplace_gh_v1',
-        draft: 'commonplace_draft_v1'
+        draft: 'commonplace_draft_v1',
+        layout: 'corner_layout_v1'
       };
 
       var CAT_META = {
@@ -605,7 +747,9 @@
         existingImage: '',
         edMode: 'write',
         edWide: false,
-        synced: false
+        synced: false,
+        layout: 'cards',
+        showAllTags: false
       };
 
       var inlineImgCache = {};
@@ -765,10 +909,15 @@
         return inlineImgCache[src] || src;
       }
 
+      // The old "Welcome" note now lives in the masthead, not in the feed.
+      function dropWelcome(posts) {
+        return (posts || []).filter(function (p) { return p && p['id'] !== 'welcome-1'; });
+      }
+
       function loadLocal() {
         try {
           var p = localStorage.getItem(KEYS.posts);
-          if (p) state.posts = JSON.parse(p);
+          if (p) state.posts = dropWelcome(JSON.parse(p));
         } catch (e) {}
         try {
           var s = localStorage.getItem(KEYS['site']);
@@ -778,6 +927,8 @@
           var g = localStorage.getItem(KEYS['gh']);
           if (g) state['gh'] = Object.assign({ repo: 'vksgaur/vikas-gaur-corner', token: '' }, JSON.parse(g));
         } catch (e) {}
+        var lay = localStorage.getItem(KEYS.layout);
+        if (lay === 'index' || lay === 'cards') state.layout = lay;
         var theme = localStorage.getItem(KEYS.theme);
         if (theme === 'dark') document.documentElement.classList.add('dark');
         updateOwnerMode();
@@ -905,20 +1056,22 @@
           document.title = s.title;
         }
 
-        var tagSet = {};
-        state.posts.forEach(function (p) {
-          (p.tags || []).forEach(function (t) { tagSet[t] = (tagSet[t] || 0) + 1; });
-        });
+        var tagCount = Object.keys(getTagCounts()).length;
         var sorted = state.posts.slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
         var latest = sorted[0] ? formatDate(sorted[0].createdAt) : '';
+        var oldest = sorted[sorted.length - 1];
+        if (oldest) {
+          var since = new Date(oldest.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          $('siteEyebrow').textContent = 'A commonplace book · kept since ' + since;
+        }
         var bits = [
-          state.posts.length + (state.posts.length === 1 ? ' entry' : ' entries'),
-          Object.keys(tagSet).length + (Object.keys(tagSet).length === 1 ? ' topic' : ' topics')
+          '<span><strong class="font-medium" style="color:var(--ink)">' + state.posts.length + '</strong> ' + (state.posts.length === 1 ? 'note' : 'notes') + '</span>',
+          '<span><strong class="font-medium" style="color:var(--ink)">' + tagCount + '</strong> ' + (tagCount === 1 ? 'topic' : 'topics') + '</span>'
         ];
-        if (latest) bits.push('Last posted ' + latest);
-        var statsHtml = bits.join(' &middot; ');
-        if (state.synced) {
-          statsHtml += ' &middot; <span style="color:#16803C;">Synced to GitHub</span>';
+        if (latest) bits.push('last written ' + latest);
+        var statsHtml = bits.join('<span class="opacity-50">&middot;</span>');
+        if (state.synced && state['gh'].token) {
+          statsHtml += '<span class="opacity-50">&middot;</span><span style="color:#16803C;">Synced</span>';
         }
         $('siteStats').innerHTML = statsHtml;
 
@@ -943,27 +1096,53 @@
         return counts;
       }
 
-      function renderFilters() {
-        document.querySelectorAll('.cat-tab').forEach(function (btn) {
-          var active = btn.dataset['cat'] === state.filterCat;
-          btn['style'].background = active ? 'var(--ink)' : 'transparent';
-          btn['style'].color = active ? 'var(--bg)' : 'var(--muted)';
-        });
+      var TAG_PREVIEW = 16;
+      var SECTION_LABELS = { thought: 'Thoughts', reading: 'Reading notes', idea: 'Ideas', find: 'Finds' };
+      function isNarrow() { return window.innerWidth < 1024; }
 
+      function renderFilters() {
+        // Sections, with counts
+        var catCounts = { all: state.posts.length };
+        state.posts.forEach(function (p) { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
+        var cats = [{ key: 'all', label: 'All notes', color: 'var(--ink)' }];
+        Object.keys(CAT_META).forEach(function (k) {
+          cats.push({ key: k, label: SECTION_LABELS[k] || CAT_META[k].label, color: CAT_META[k].color });
+        });
+        $('categoryTabs').innerHTML = cats.map(function (c) {
+          var n = catCounts[c.key] || 0;
+          if (c.key !== 'all' && !n) return '';
+          var active = state.filterCat === c.key;
+          return '<button data-cat="' + c.key + '" class="cat-tab' + (active ? ' is-active' : '') + '">'
+            + '<span class="inline-flex items-center gap-2"><span class="cat-dot" style="background:' + c.color + '"></span>' + c.label + '</span>'
+            + '<span class="cat-count">' + n + '</span></button>';
+        }).join('');
+
+        // Topics
         var counts = getTagCounts();
         var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
-        var bar = $('tagBar');
-        if (!tags.length) {
-          bar.innerHTML = '';
-          return;
-        }
-        bar.innerHTML = tags['map'](function (t) {
+        $('topicCount').textContent = tags.length ? String(tags.length) : '';
+        var shown = (state.showAllTags || isNarrow()) ? tags : tags.slice(0, TAG_PREVIEW);
+        if (state.filterTag && shown.indexOf(state.filterTag) === -1 && tags.indexOf(state.filterTag) !== -1) shown.push(state.filterTag);
+        $('tagBar').innerHTML = shown.map(function (t) {
           var active = state.filterTag === t;
-          var cls = active
-            ? 'text-xs px-2.5 py-1 rounded-full bg-accent text-white transition'
-            : 'text-xs px-2.5 py-1 rounded-full subtle-bg text-muted hover:text-current transition';
-          return '<button class="' + cls + '" data-tag="' + escapeHtml(t) + '">#' + escapeHtml(t) + ' <span class="opacity-60">' + counts[t] + '</span></button>';
+          return '<button class="tag-chip' + (active ? ' is-active' : '') + '" data-tag="' + escapeHtml(t) + '">#' + escapeHtml(t)
+            + ' <span class="tag-n">' + counts[t] + '</span></button>';
         }).join('');
+        var more = $('tagMoreBtn');
+        if (tags.length > TAG_PREVIEW && !isNarrow()) {
+          more.classList.remove('hidden');
+          more.textContent = state.showAllTags ? 'Show fewer' : 'Show all ' + tags.length + ' topics';
+        } else {
+          more.classList.add('hidden');
+        }
+
+        // Layout toggle
+        document.querySelectorAll('.layout-btn').forEach(function (b) {
+          var on = b.dataset.layout === state.layout;
+          b.style.background = on ? 'var(--surface)' : 'transparent';
+          b.style.color = on ? 'var(--ink)' : 'var(--muted)';
+          b.style.boxShadow = on ? '0 1px 2px rgba(0,0,0,.06)' : 'none';
+        });
       }
 
       function getFilteredPosts() {
@@ -977,52 +1156,135 @@
           }
           return true;
         }).sort(function (a, b) {
-          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
           return new Date(b.createdAt) - new Date(a.createdAt);
         });
+      }
+
+      function noteSnippet(p) {
+        return String(p.body || '')
+          .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+          .replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '$2')
+          .replace(/\[\[([^\]]+)\]\]/g, '$1')
+          .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1')
+          .replace(/^\s*-{3,}\s*$/gm, ' ')
+          .replace(/[#>*`_=]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function readMinutes(p) {
+        return Math.max(1, Math.round(countWords(p.body) / 220));
+      }
+
+      function monthKey(iso) {
+        var d = new Date(iso);
+        return d.getFullYear() + '-' + d.getMonth();
+      }
+      function monthLabel(iso) {
+        return new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      }
+
+      function renderFeedHeading(count) {
+        var heading = 'All notes';
+        if (state.filterTag) heading = '#' + state.filterTag;
+        else if (state.filterCat !== 'all') heading = SECTION_LABELS[state.filterCat] || 'Notes';
+        var sub = count + (count === 1 ? ' note' : ' notes');
+        if (state['search'].trim()) sub += ' matching “' + escapeHtml(state['search'].trim()) + '”';
+        if (state.filterTag && state.filterCat !== 'all') sub += ' in ' + (SECTION_LABELS[state.filterCat] || '');
+        var filtered = state.filterTag || state.filterCat !== 'all' || state['search'].trim();
+        if (filtered) sub += ' <button id="clearFiltersBtn" class="ml-2 text-accent hover:underline underline-offset-4">Clear filters</button>';
+        $('feedHeading').textContent = heading;
+        $('feedSub').innerHTML = sub;
+      }
+
+      function renderCard(p) {
+        var cat = CAT_META[p.category] || CAT_META.thought;
+        var title = getNoteDisplayTitle(p);
+        var firstInline = String(p.body || '').match(/!\[[^\]]*\]\(([^)\s]+)\)/);
+        var thumb = p.image || (firstInline ? firstInline[1] : '');
+        var imgHtml = thumb
+          ? '<div class="card-thumb"><img src="' + escapeHtml(resolveImgSrc(thumb)) + '" alt="" loading="lazy" /></div>'
+          : '';
+        var tags = (p.tags || []).slice(0, 3);
+        var tagsHtml = tags.map(function (t) {
+          return '<button class="card-tag" data-tag="' + escapeHtml(String(t).toLowerCase()) + '">#' + escapeHtml(t) + '</button>';
+        }).join('');
+        var pin = p.pinned ? '<i data-lucide="pin" class="w-3 h-3 text-accent"></i>' : '';
+        var isQuote = /^\s*>/.test(String(p.body || ''));
+        return '<article class="note-card" data-open-id="' + escapeHtml(p['id']) + '" style="--cat:' + cat.color + '">'
+          + imgHtml
+          + '<div class="note-card-body">'
+          + '<div class="flex items-center justify-between gap-2 mb-2.5">'
+          + '<span class="cat-label">' + cat.label + '</span>'
+          + '<span class="inline-flex items-center gap-1.5 text-[11px] text-muted">' + pin + formatDate(p.createdAt) + '</span>'
+          + '</div>'
+          + '<h2 class="font-serif-read note-card-title">' + escapeHtml(title) + '</h2>'
+          + '<p class="font-serif-read note-card-snippet ' + (isQuote ? 'is-quote ' : '') + (thumb ? 'clamp-3' : 'clamp-4') + '">' + escapeHtml(noteSnippet(p)) + '</p>'
+          + '<div class="note-card-foot">'
+          + '<div class="flex flex-wrap gap-x-2 gap-y-1 min-w-0">' + tagsHtml + '</div>'
+          + '<span class="shrink-0">' + readMinutes(p) + ' min</span>'
+          + '</div>'
+          + '</div>'
+          + '</article>';
+      }
+
+      function renderIndexRow(p) {
+        var cat = CAT_META[p.category] || CAT_META.thought;
+        var d = new Date(p.createdAt);
+        var day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        var tags = (p.tags || []).slice(0, 3).map(function (t) { return '#' + escapeHtml(t); }).join(' ');
+        return '<button class="index-row" data-open-id="' + escapeHtml(p['id']) + '">'
+          + '<span class="index-date">' + day + '</span>'
+          + '<span class="cat-dot mt-[7px]" style="background:' + cat.color + '" title="' + cat.label + '"></span>'
+          + '<span class="min-w-0 flex-1">'
+          + '<span class="index-title font-serif-read">' + escapeHtml(getNoteDisplayTitle(p)) + '</span>'
+          + (tags ? '<span class="index-tags">' + tags + '</span>' : '')
+          + '</span>'
+          + '<span class="index-min">' + readMinutes(p) + ' min</span>'
+          + '</button>';
       }
 
       function renderPosts() {
         var list = $('postsList');
         var items = getFilteredPosts();
+        renderFeedHeading(items.length);
         if (!items.length) {
-          list.innerHTML = '<div class="card rounded-2xl p-8 text-center text-sm text-muted">No notes match this filter yet.</div>';
+          list.innerHTML = '<div class="card rounded-2xl p-10 text-center text-sm text-muted font-serif-read">Nothing here yet. Try another topic, or clear the filters.</div>';
+          if (window.lucide) window.lucide.createIcons();
           return;
         }
-        list.innerHTML = items['map'](function (p) {
-          var cat = CAT_META[p.category] || CAT_META.thought;
-          var title = getNoteDisplayTitle(p);
-          var firstInline = String(p.body || '').match(/!\[[^\]]*\]\(([^)\s]+)\)/);
-          var thumb = p.image || (firstInline ? resolveImgSrc(firstInline[1]) : '');
-          var snippet = String(p.body || '')
-            .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
-            .replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '$2')
-            .replace(/\[\[([^\]]+)\]\]/g, '$1')
-            .replace(/[#>*`_=]/g, '')
-            .trim();
-          var words = countWords(p.body);
-          var imgHtml = thumb
-            ? '<img src="' + escapeHtml(resolveImgSrc(thumb)) + '" alt="" class="w-full max-h-56 object-cover rounded-xl mb-3 border border-theme" loading="lazy" />'
-            : '';
-          var tagsHtml = (p.tags || [])['map'](function (t) {
-            return '<span class="text-[11px] text-muted">#' + escapeHtml(t) + '</span>';
-          }).join(' ');
-          var pinHtml = p.pinned ? '<span class="text-[11px] text-accent font-medium">&bull; Pinned</span>' : '';
-          return '<article class="card rounded-2xl p-5 sm:p-6 hover:border-current/30 transition cursor-pointer" data-open-id="' + escapeHtml(p['id']) + '">'
-            + '<div class="flex items-center gap-2 text-xs text-muted mb-2">'
-            + '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium" style="background:' + cat.color + '1A;color:' + cat.color + ';">' + cat.label + '</span>'
-            + pinHtml
-            + '<span>' + formatDate(p.createdAt) + '</span>'
-            + '</div>'
-            + '<h2 class="font-serif-read text-xl sm:text-2xl leading-snug mb-2">' + escapeHtml(title) + '</h2>'
-            + imgHtml
-            + '<p class="font-serif-read text-sm sm:text-[15px] text-muted leading-relaxed line-clamp-3">' + escapeHtml(snippet) + '</p>'
-            + '<div class="mt-4 flex items-center justify-between gap-2 text-xs text-muted">'
-            + '<div class="flex flex-wrap gap-2">' + tagsHtml + '</div>'
-            + '<span class="shrink-0">' + words + ' words &rarr;</span>'
-            + '</div>'
-            + '</article>';
+
+        var pinned = items.filter(function (p) { return p.pinned; });
+        var rest = items;
+        var html = '';
+        var isIndex = state.layout === 'index';
+
+        if (pinned.length && !isIndex) {
+          html += '<div class="month-label">Pinned</div><div class="notes-grid mb-10">' + pinned.map(renderCard).join('') + '</div>';
+          rest = items.filter(function (p) { return !p.pinned; });
+        }
+
+        var groups = [];
+        var cur = null;
+        rest.forEach(function (p) {
+          var k = monthKey(p.createdAt);
+          if (!cur || cur.key !== k) {
+            cur = { key: k, label: monthLabel(p.createdAt), items: [] };
+            groups.push(cur);
+          }
+          cur.items.push(p);
+        });
+
+        html += groups.map(function (g) {
+          var head = '<div class="month-label"><span>' + g.label + '</span><span class="month-count">' + g.items.length + '</span></div>';
+          if (isIndex) {
+            return '<section class="mb-8">' + head + '<div class="index-list">' + g.items.map(renderIndexRow).join('') + '</div></section>';
+          }
+          return '<section class="mb-10">' + head + '<div class="notes-grid">' + g.items.map(renderCard).join('') + '</div></section>';
         }).join('');
+
+        list.innerHTML = html;
+        if (window.lucide) window.lucide.createIcons();
       }
 
       function renderAll() {
@@ -1911,7 +2173,7 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (doc) {
             if (!doc || !Array.isArray(doc.posts)) return false;
-            state.posts = doc.posts;
+            state.posts = dropWelcome(doc.posts);
             if (doc['site']) state['site'] = Object.assign({}, DEFAULT_SITE, doc['site']);
             state.synced = true;
             saveLocal();
@@ -2275,24 +2537,59 @@
           state.filterCat = btn.dataset['cat'];
           renderFilters();
           renderPosts();
+          scrollToFeed();
         });
         $('tagBar').addEventListener('click', function (e) {
           var btn = e['target'].closest('[data-tag]');
           if (!btn) return;
-          var t = btn.dataset.tag;
-          state.filterTag = state.filterTag === t ? '' : t;
-          renderFilters();
-          renderPosts();
+          setTagFilter(btn.dataset.tag);
         });
         $('searchInput').addEventListener('input', function (e) {
           state['search'] = e['target'].value;
           renderPosts();
         });
 
+        function scrollToFeed() {
+          var top = $('postsList').getBoundingClientRect().top;
+          if (top < 0 || top > window.innerHeight * 0.8) {
+            window.scrollTo({ top: window.scrollY + $('feedHeading').getBoundingClientRect().top - 90, behavior: 'smooth' });
+          }
+        }
+        function setTagFilter(t) {
+          state.filterTag = state.filterTag === t ? '' : t;
+          renderFilters();
+          renderPosts();
+          scrollToFeed();
+        }
         $('postsList').addEventListener('click', function (e) {
+          var tagBtn = e['target'].closest('[data-tag]');
+          if (tagBtn) { e.stopPropagation(); setTagFilter(tagBtn.dataset.tag); return; }
           var card = e['target'].closest('[data-open-id]');
           if (card) openReader(card.dataset.openId);
         });
+        $('feedSub').addEventListener('click', function (e) {
+          if (!e['target'].closest('#clearFiltersBtn')) return;
+          state.filterCat = 'all';
+          state.filterTag = '';
+          state['search'] = '';
+          $('searchInput').value = '';
+          renderFilters();
+          renderPosts();
+        });
+        $('tagMoreBtn').addEventListener('click', function () {
+          state.showAllTags = !state.showAllTags;
+          renderFilters();
+        });
+        document.querySelectorAll('.layout-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.layout = b.dataset.layout;
+            try { localStorage.setItem(KEYS.layout, state.layout); } catch (err) {}
+            renderFilters();
+            renderPosts();
+          });
+        });
+        $('mastRandomBtn').addEventListener('click', openRandomNote);
+        $('mastGraphBtn').addEventListener('click', function () { switchView('graph'); window.scrollTo(0, 0); });
 
         $('readerCloseBtn').addEventListener('click', function () { closeReader(); });
         $('readerModal').addEventListener('click', function (e) {
