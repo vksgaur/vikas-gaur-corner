@@ -10,7 +10,10 @@
       "title": "Website for Downloading Books",
       "category": "thought",
       "body": "[https://open-slum.org/](https://open-slum.org/)",
-      "tags": [],
+      "tags": [
+        "tools",
+        "good websites"
+      ],
       "sourceTitle": "",
       "sourceUrl": "",
       "pinned": false,
@@ -430,5 +433,5 @@
       "imageCaption": ""
     }
   ],
-  "updatedAt": "2026-12-20T17:32:35.122Z"
+  "updatedAt": "2026-12-20T17:33:03.903Z"
 }
