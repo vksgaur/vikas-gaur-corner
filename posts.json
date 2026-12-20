@@ -6,6 +6,19 @@
   },
   "posts": [
     {
+      "id": "1797787955110",
+      "title": "Website for Downloading Books",
+      "category": "thought",
+      "body": "[https://open-slum.org/](https://open-slum.org/)",
+      "tags": [],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-20T17:32:35.110Z"
+    },
+    {
       "id": "1797766488592",
       "title": "List of Good Websites",
       "category": "thought",
@@ -417,5 +430,5 @@
       "imageCaption": ""
     }
   ],
-  "updatedAt": "2026-12-20T11:44:35.665Z"
+  "updatedAt": "2026-12-20T17:32:35.122Z"
 }
