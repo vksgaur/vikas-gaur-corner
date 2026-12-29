@@ -6,6 +6,21 @@
   },
   "posts": [
     {
+      "id": "1798563041407",
+      "title": "10-Second Micro-Breaks",
+      "category": "reading",
+      "body": "Most people assume learning happens while you are actively grinding through a task, or later when you sleep. In a 2021 NIH study published in Cell Reports, neuroscientist Leonardo Cohen’s team mapped brain activity as people learned a new skill and found something counterintuitive: the bulk of early skill consolidation happened during random 10-second pauses.\n\nDuring those brief stops, the hippocampus and cortex rapidly replayed the newly practiced sequence in compressed bursts—roughly 20 times faster than real time.\n\n• How to use it: When studying dense material, practicing a skill, or working through a hard problem, randomly pause for 10 seconds every few minutes. Close your eyes or stare at a blank wall.\n\n• The catch: Do not glance at your phone or switch tabs. New sensory input immediately interrupts the replay loop.",
+      "tags": [
+        "learning"
+      ],
+      "sourceTitle": "",
+      "sourceUrl": "",
+      "pinned": false,
+      "image": "",
+      "imageCaption": "",
+      "createdAt": "2026-12-29T16:50:41.407Z"
+    },
+    {
       "id": "1798400444854",
       "title": "Highlights from Saraogi, Alka - कलि–कथा_ वाया बाइपास by Alka Saraogi",
       "category": "reading",
@@ -485,5 +500,5 @@
       "imageCaption": ""
     }
   ],
-  "updatedAt": "2026-12-27T19:40:44.863Z"
+  "updatedAt": "2026-12-29T16:50:41.444Z"
 }
